@@ -395,6 +395,12 @@
 		70E0D8582C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8572C47A8AF00241981 /* GoogleMobileAds */; };
 		70E0D85A2C47A8AF00241981 /* MintegralAdSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8592C47A8AF00241981 /* MintegralAdSDK */; };
 		70E0D85B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1E366F2F7B4A6D008DFBF6 /* placeholder.swift */; };
+		70E0D8622C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8612C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D8642C47A8AF00241981 /* MyTargetSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8632C47A8AF00241981 /* MyTargetSDK */; };
+		70E0D8662C47A8AF00241981 /* OCMock in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8652C47A8AF00241981 /* OCMock */; };
+		70E0D8682C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8672C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D86A2C47A8AF00241981 /* MyTargetSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8692C47A8AF00241981 /* MyTargetSDK */; };
+		70E0D86B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD770A4D2F7B39D700345679 /* placeholder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2155,6 +2161,9 @@
 				CD770AA22F7B39F700345679 /* libc++.tbd in Frameworks */,
 				AD6E3B312EA16CD800818296 /* libAdapter.a in Frameworks */,
 				AD0D6FFE2AF71903002C0B60 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8622C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D8642C47A8AF00241981 /* MyTargetSDK in Frameworks */,
+				70E0D8662C47A8AF00241981 /* OCMock in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2225,6 +2234,8 @@
 			files = (
 				AD30D9F12E20666300FCEF73 /* libAdapter.a in Frameworks */,
 				AD30D9F22E20666300FCEF73 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8682C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D86A2C47A8AF00241981 /* MyTargetSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3628,6 +3639,11 @@
 				AD0D6FFB2AF718F3002C0B60 /* PBXTargetDependency */,
 			);
 			name = MyTargetAdapterTests;
+			packageProductDependencies = (
+				70E0D8612C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8632C47A8AF00241981 /* MyTargetSDK */,
+				70E0D8652C47A8AF00241981 /* OCMock */,
+			);
 			productName = MyTargetAdapterTests;
 			productReference = AD0D6FF32AF7189D002C0B60 /* MyTargetAdapterTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -3783,6 +3799,10 @@
 				AD30D9FD2E20673800FCEF73 /* PBXTargetDependency */,
 			);
 			name = MyTargetAdapterLatencyTests;
+			packageProductDependencies = (
+				70E0D8672C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8692C47A8AF00241981 /* MyTargetSDK */,
+			);
 			productName = MyTargetAdapterTests;
 			productReference = AD30D9F82E20666300FCEF73 /* MyTargetAdapterLatencyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4483,6 +4503,7 @@
 				70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */,
 				70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */,
 				70E0D8502C47A8AF00241981 /* XCRemoteSwiftPackageReference "MintegralAdSDK-Swift-Package" */,
+				70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */,
 			);
 			productRefGroup = AD6FA0362A16BF4A007335D2 /* Products */;
 			projectDirPath = "";
@@ -5717,6 +5738,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AD30D9FB2E20673100FCEF73 /* AUTMyTargetAdapterLatencyTests.m in Sources */,
+				70E0D86B2C47A8AF00241981 /* placeholder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7998,76 +8020,6 @@
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
-					"-l\"sqlite3\"",
-					"-l\"z\"",
-					"-framework",
-					"\"AVFoundation\"",
-					"-framework",
-					"\"AdSupport\"",
-					"-framework",
-					"\"AudioToolbox\"",
-					"-framework",
-					"\"CFNetwork\"",
-					"-framework",
-					"\"CoreData\"",
-					"-framework",
-					"\"CoreGraphics\"",
-					"-framework",
-					"\"CoreMedia\"",
-					"-framework",
-					"\"CoreMotion\"",
-					"-framework",
-					"\"CoreTelephony\"",
-					"-framework",
-					"\"CoreVideo\"",
-					"-framework",
-					"\"GoogleMobileAds\"",
-					"-framework",
-					"\"Google_Mobile_Ads_SDK\"",
-					"-framework",
-					"\"JavaScriptCore\"",
-					"-framework",
-					"\"MediaPlayer\"",
-					"-framework",
-					"\"MessageUI\"",
-					"-framework",
-					"\"MobileCoreServices\"",
-					"-framework",
-					"\"MyTargetSDK\"",
-					"-framework",
-					"\"MyTrackerSDK\"",
-					"-framework",
-					"\"Network\"",
-					"-framework",
-					"\"OCMock\"",
-					"-framework",
-					"\"QuartzCore\"",
-					"-framework",
-					"\"SafariServices\"",
-					"-framework",
-					"\"Security\"",
-					"-framework",
-					"\"StoreKit\"",
-					"-framework",
-					"\"SystemConfiguration\"",
-					"-framework",
-					"\"UIKit\"",
-					"-framework",
-					"\"UserMessagingPlatform\"",
-					"-framework",
-					"\"WebKit\"",
-					"-framework",
-					"\"XCTest\"",
-					"-weak_framework",
-					"\"AdServices\"",
-					"-weak_framework",
-					"\"AdSupport\"",
-					"-weak_framework",
-					"\"JavaScriptCore\"",
-					"-weak_framework",
-					"\"SafariServices\"",
-					"-weak_framework",
-					"\"WebKit\"",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MyTargetAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -8141,76 +8093,6 @@
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
-					"-l\"sqlite3\"",
-					"-l\"z\"",
-					"-framework",
-					"\"AVFoundation\"",
-					"-framework",
-					"\"AdSupport\"",
-					"-framework",
-					"\"AudioToolbox\"",
-					"-framework",
-					"\"CFNetwork\"",
-					"-framework",
-					"\"CoreData\"",
-					"-framework",
-					"\"CoreGraphics\"",
-					"-framework",
-					"\"CoreMedia\"",
-					"-framework",
-					"\"CoreMotion\"",
-					"-framework",
-					"\"CoreTelephony\"",
-					"-framework",
-					"\"CoreVideo\"",
-					"-framework",
-					"\"GoogleMobileAds\"",
-					"-framework",
-					"\"Google_Mobile_Ads_SDK\"",
-					"-framework",
-					"\"JavaScriptCore\"",
-					"-framework",
-					"\"MediaPlayer\"",
-					"-framework",
-					"\"MessageUI\"",
-					"-framework",
-					"\"MobileCoreServices\"",
-					"-framework",
-					"\"MyTargetSDK\"",
-					"-framework",
-					"\"MyTrackerSDK\"",
-					"-framework",
-					"\"Network\"",
-					"-framework",
-					"\"OCMock\"",
-					"-framework",
-					"\"QuartzCore\"",
-					"-framework",
-					"\"SafariServices\"",
-					"-framework",
-					"\"Security\"",
-					"-framework",
-					"\"StoreKit\"",
-					"-framework",
-					"\"SystemConfiguration\"",
-					"-framework",
-					"\"UIKit\"",
-					"-framework",
-					"\"UserMessagingPlatform\"",
-					"-framework",
-					"\"WebKit\"",
-					"-framework",
-					"\"XCTest\"",
-					"-weak_framework",
-					"\"AdServices\"",
-					"-weak_framework",
-					"\"AdSupport\"",
-					"-weak_framework",
-					"\"JavaScriptCore\"",
-					"-weak_framework",
-					"\"SafariServices\"",
-					"-weak_framework",
-					"\"WebKit\"",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MyTargetAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -9243,6 +9125,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MyTargetAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -9250,6 +9137,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 			};
@@ -9311,6 +9199,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MyTargetAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -9318,6 +9211,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 				VALIDATE_PRODUCT = YES;
@@ -13616,6 +13510,14 @@
 				version = 8.1.9;
 			};
 		};
+		70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/myTargetSDK/mytarget-ios-spm.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.48.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -13968,6 +13870,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 70E0D8502C47A8AF00241981 /* XCRemoteSwiftPackageReference "MintegralAdSDK-Swift-Package" */;
 			productName = MintegralAdSDK;
+		};
+		70E0D8612C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8632C47A8AF00241981 /* MyTargetSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */;
+			productName = MyTargetSDK;
+		};
+		70E0D8652C47A8AF00241981 /* OCMock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7842C47A8AF00241981 /* XCRemoteSwiftPackageReference "ocmock" */;
+			productName = OCMock;
+		};
+		70E0D8672C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8692C47A8AF00241981 /* MyTargetSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */;
+			productName = MyTargetSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
