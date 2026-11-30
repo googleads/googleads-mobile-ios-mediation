@@ -377,6 +377,12 @@
 		70E0D8282C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8272C47A8AF00241981 /* GoogleMobileAds */; };
 		70E0D82A2C47A8AF00241981 /* VungleAdsSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8292C47A8AF00241981 /* VungleAdsSDK */; };
 		70E0D82B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD29B27F2FB3D3030008BF47 /* placeholder.swift */; };
+		70E0D8322C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8312C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D8342C47A8AF00241981 /* FiveAd in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8332C47A8AF00241981 /* FiveAd */; };
+		70E0D8362C47A8AF00241981 /* OCMock in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8352C47A8AF00241981 /* OCMock */; };
+		70E0D8382C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8372C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D83A2C47A8AF00241981 /* FiveAd in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8392C47A8AF00241981 /* FiveAd */; };
+		70E0D83B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD381ADA2FBBBE7400117DB2 /* placeholder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2342,6 +2348,9 @@
 				CD381A822FBBBE0400117DB2 /* libc++.tbd in Frameworks */,
 				AD6E3B232EA16C4F00818296 /* libAdapter.a in Frameworks */,
 				ADFAAF0E2A33F1F600D92129 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8322C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D8342C47A8AF00241981 /* FiveAd in Frameworks */,
+				70E0D8362C47A8AF00241981 /* OCMock in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2408,6 +2417,8 @@
 			files = (
 				ADF486F82E1F0CDE0019A33E /* AdapterUnitTestKit.framework in Frameworks */,
 				ADF486F92E1F0CDE0019A33E /* libAdapter.a in Frameworks */,
+				70E0D8382C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D83A2C47A8AF00241981 /* FiveAd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4038,6 +4049,11 @@
 				ADFAAF102A33F20100D92129 /* PBXTargetDependency */,
 			);
 			name = LineAdapterTests;
+			packageProductDependencies = (
+				70E0D8312C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8332C47A8AF00241981 /* FiveAd */,
+				70E0D8352C47A8AF00241981 /* OCMock */,
+			);
 			productName = LineAdapterTests;
 			productReference = ADADDD402A32528C00FB60E1 /* LineAdapterTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4174,6 +4190,10 @@
 				ADF487F12E1F0FEC0019A33E /* PBXTargetDependency */,
 			);
 			name = LineAdapterLatencyTests;
+			packageProductDependencies = (
+				70E0D8372C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8392C47A8AF00241981 /* FiveAd */,
+			);
 			productName = LineAdapterTests;
 			productReference = ADF486FE2E1F0CDE0019A33E /* LineAdapterLatencyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4420,6 +4440,7 @@
 				70E0D8002C47A8AF00241981 /* XCRemoteSwiftPackageReference "InMobiSDK-Swift-Package" */,
 				70E0D8102C47A8AF00241981 /* XCRemoteSwiftPackageReference "Unity-Mediation-iAds-Swift-Package" */,
 				70E0D8202C47A8AF00241981 /* XCRemoteSwiftPackageReference "VungleAdsSDK-SwiftPackageManager" */,
+				70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */,
 			);
 			productRefGroup = AD6FA0362A16BF4A007335D2 /* Products */;
 			projectDirPath = "";
@@ -5880,6 +5901,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADF487012E1F0E5C0019A33E /* LineAdapterLatencyTests.m in Sources */,
+				70E0D83B2C47A8AF00241981 /* placeholder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -11349,6 +11371,10 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.LineAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -11415,6 +11441,10 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.LineAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -12282,6 +12312,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.LineAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -12290,6 +12325,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 			};
@@ -12349,6 +12385,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.LineAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -12357,6 +12398,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 				VALIDATE_PRODUCT = YES;
@@ -13464,6 +13506,14 @@
 				version = 7.8.0;
 			};
 		};
+		70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ly-ads-network/swift-package-manager-fivead.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -13741,6 +13791,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 70E0D8202C47A8AF00241981 /* XCRemoteSwiftPackageReference "VungleAdsSDK-SwiftPackageManager" */;
 			productName = VungleAdsSDK;
+		};
+		70E0D8312C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8332C47A8AF00241981 /* FiveAd */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */;
+			productName = FiveAd;
+		};
+		70E0D8352C47A8AF00241981 /* OCMock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7842C47A8AF00241981 /* XCRemoteSwiftPackageReference "ocmock" */;
+			productName = OCMock;
+		};
+		70E0D8372C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8392C47A8AF00241981 /* FiveAd */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */;
+			productName = FiveAd;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
