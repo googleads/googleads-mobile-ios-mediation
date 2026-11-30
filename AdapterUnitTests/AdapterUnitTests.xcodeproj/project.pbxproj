@@ -13452,8 +13452,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/moloco/moloco-sdk-ios-spm.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				exactVersion = 4.12.0;
+				kind = exactVersion;
+				version = 4.12.0;
 			};
 		};
 		70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
@@ -13468,8 +13468,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/facebook/FBAudienceNetwork";
 			requirement = {
-				kind = upToNextMajorVersion;
-				exactVersion = 6.22.1;
+				kind = exactVersion;
+				version = 6.22.1;
 			};
 		};
 		70E0D7842C47A8AF00241981 /* XCRemoteSwiftPackageReference "ocmock" */ = {
@@ -13484,24 +13484,24 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bidmachine/BidMachine-SPM.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.8.2;
+				kind = exactVersion;
+				version = 3.8.2;
 			};
 		};
 		70E0D7A02C47A8AF00241981 /* XCRemoteSwiftPackageReference "AdsGlobalPackage" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bytedance/AdsGlobalPackage.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = "8.4.0-release.8";
+				kind = exactVersion;
+				version = "8.4.0-release.8";
 			};
 		};
 		70E0D7902C47A8AF00241981 /* XCRemoteSwiftPackageReference "Unity-Ads-Swift-Package" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Unity-Technologies/Unity-Ads-Swift-Package.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.21.0;
+				kind = exactVersion;
+				version = 4.21.0;
 			};
 		};
 		70E0D7C02C47A8AF00241981 /* XCRemoteSwiftPackageReference "DTExchangeSDK-iOS-SPM" */ = {
