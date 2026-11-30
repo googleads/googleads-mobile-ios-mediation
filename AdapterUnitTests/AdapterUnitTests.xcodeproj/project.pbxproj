@@ -383,6 +383,12 @@
 		70E0D8382C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8372C47A8AF00241981 /* GoogleMobileAds */; };
 		70E0D83A2C47A8AF00241981 /* FiveAd in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8392C47A8AF00241981 /* FiveAd */; };
 		70E0D83B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD381ADA2FBBBE7400117DB2 /* placeholder.swift */; };
+		70E0D8422C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8412C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D8442C47A8AF00241981 /* MaioSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8432C47A8AF00241981 /* MaioSDK */; };
+		70E0D8462C47A8AF00241981 /* OCMock in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8452C47A8AF00241981 /* OCMock */; };
+		70E0D8482C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8472C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D84A2C47A8AF00241981 /* MaioSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8492C47A8AF00241981 /* MaioSDK */; };
+		70E0D84B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44414CEF2F89A1ED0085DF0B /* placeholder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2127,6 +2133,9 @@
 			files = (
 				AD6E3B262EA16C8100818296 /* libAdapter.a in Frameworks */,
 				AD0D6F5B2AF6E256002C0B60 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8422C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D8442C47A8AF00241981 /* MaioSDK in Frameworks */,
+				70E0D8462C47A8AF00241981 /* OCMock in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2428,6 +2437,8 @@
 			files = (
 				ADF488712E1F137E0019A33E /* libAdapter.a in Frameworks */,
 				ADF488722E1F137E0019A33E /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8482C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D84A2C47A8AF00241981 /* MaioSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3577,6 +3588,11 @@
 				AD0D6F582AF6E24A002C0B60 /* PBXTargetDependency */,
 			);
 			name = MaioAdapterTests;
+			packageProductDependencies = (
+				70E0D8412C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8432C47A8AF00241981 /* MaioSDK */,
+				70E0D8452C47A8AF00241981 /* OCMock */,
+			);
 			productName = MaioAdapterTests;
 			productReference = AD0D6F502AF6E23E002C0B60 /* MaioAdapterTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4214,6 +4230,10 @@
 				ADF488F42E1F14CA0019A33E /* PBXTargetDependency */,
 			);
 			name = MaioAdapterLatencyTests;
+			packageProductDependencies = (
+				70E0D8472C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8492C47A8AF00241981 /* MaioSDK */,
+			);
 			productName = MaioAdapterTests;
 			productReference = ADF488782E1F137E0019A33E /* MaioAdapterLatencyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4441,6 +4461,7 @@
 				70E0D8102C47A8AF00241981 /* XCRemoteSwiftPackageReference "Unity-Mediation-iAds-Swift-Package" */,
 				70E0D8202C47A8AF00241981 /* XCRemoteSwiftPackageReference "VungleAdsSDK-SwiftPackageManager" */,
 				70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */,
+				70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */,
 			);
 			productRefGroup = AD6FA0362A16BF4A007335D2 /* Products */;
 			projectDirPath = "";
@@ -5910,6 +5931,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADF4887B2E1F14070019A33E /* AUTMaioAdapterLatencyTests.m in Sources */,
+				70E0D84B2C47A8AF00241981 /* placeholder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7787,6 +7809,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MaioAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -7857,6 +7884,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MaioAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -12469,6 +12501,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MaioAdapterLatencyTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -12476,6 +12513,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 			};
@@ -12538,6 +12576,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.MaioAdapterLatencyTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -12545,6 +12588,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UnitTestHostApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/UnitTestHostApp";
 				VALIDATE_PRODUCT = YES;
@@ -13514,6 +13558,14 @@
 				version = 3.1.2;
 			};
 		};
+		70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/imobile/MaioSDK-v2-iOS.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.2.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -13816,6 +13868,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */;
 			productName = FiveAd;
+		};
+		70E0D8412C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8432C47A8AF00241981 /* MaioSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */;
+			productName = MaioSDK;
+		};
+		70E0D8452C47A8AF00241981 /* OCMock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7842C47A8AF00241981 /* XCRemoteSwiftPackageReference "ocmock" */;
+			productName = OCMock;
+		};
+		70E0D8472C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8492C47A8AF00241981 /* MaioSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */;
+			productName = MaioSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
