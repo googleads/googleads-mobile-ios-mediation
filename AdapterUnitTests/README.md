@@ -26,13 +26,14 @@ Once you are done, you can clean the project by running:
 
 ## Only resolving the tested adapter's Swift packages
 
-`AdapterUnitTests.xcodeproj` references every adapter's Xcode project, and Xcode
-resolves the Swift packages of all of them, whichever adapter you test. To only
+`AdapterUnitTests.xcodeproj` references every adapter's Xcode project and Swift
+packages, and Xcode resolves all of them whichever adapter you test. To only
 resolve the packages of the adapters in `ADAPTER_TARGETS`, run the following
-before `pod install`:
+(before `pod install` for CocoaPods adapters, or before opening
+`AdapterUnitTests.xcodeproj` for SPM adapters):
 
 - `ruby scope_unit_test_project.rb`
 
-This removes the other adapters from `AdapterUnitTests.xcodeproj`, so restore
-the project when you are done, for example with
-`git checkout AdapterUnitTests.xcodeproj`.
+This removes the other adapters and their unused Swift package references from
+`AdapterUnitTests.xcodeproj`, so restore the project when you are done, for
+example with `git checkout AdapterUnitTests.xcodeproj`.
