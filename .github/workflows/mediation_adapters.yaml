@@ -97,6 +97,7 @@ jobs:
 
       - name: Build Mediation MediationExample Project Scheme
         run: |
+          set -o pipefail
           cd ./example
           export BUILD_SNIPPETS=1
           if [[ -f "Podfile" ]]; then
@@ -105,6 +106,24 @@ jobs:
             echo "Building app MediationExample with CocoaPods.";
             if ! xcodebuild -workspace MediationExample.xcworkspace -scheme "MediationExample" -sdk iphonesimulator -arch x86_64 | xcpretty; then
               echo "Build failed for MediationExample."
+              exit 1
+            fi
+          elif [[ -d "MediationExample.xcodeproj" ]]; then
+            echo "No Podfile found. Building with project MediationExample.xcodeproj.";
+            echo "Building app MediationExample with Swift Package Manager.";
+            if ! xcodebuild -project MediationExample.xcodeproj -scheme "MediationExample" -sdk iphonesimulator -arch x86_64 | xcpretty; then
+              echo "Build failed for MediationExample."
+              exit 1
+            fi
+          else
+            echo "Could not build project in ./example. Failed to find MediationExample.xcodeproj";
+            exit 1
+          fi
+
+          if [[ "${BUILD_SNIPPETS:-}" == "1" && -f "Snippets/Package.swift" ]]; then
+            echo "Building Snippets with Swift Package Manager."
+            if ! (cd Snippets && xcodebuild -scheme "Snippets" -destination "generic/platform=iOS Simulator" | xcpretty); then
+              echo "Build failed for Snippets."
               exit 1
             fi
           fi
