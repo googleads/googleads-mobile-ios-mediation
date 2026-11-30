@@ -53,6 +53,8 @@
 		AD76A9D52D9311C500F40CD4 /* PubMaticAdapterExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A72C17704300A501AB /* PubMaticAdapterExtras.swift */; };
 		AD76ABFF2D93BCD600F40CD4 /* OpenWrapSDKClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD76ABFE2D93BCBF00F40CD4 /* OpenWrapSDKClient.swift */; };
 		AD76AC002D93BCD600F40CD4 /* OpenWrapSDKClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD76ABFE2D93BCBF00F40CD4 /* OpenWrapSDKClient.swift */; };
+		AD9A00042F2ADD17003E5D77 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = AD9A00032F2ADD17003E5D77 /* GoogleMobileAds */; };
+		AD9A00062F2ADD17003E5D77 /* OpenWrapSDK in Frameworks */ = {isa = PBXBuildFile; productRef = AD9A00052F2ADD17003E5D77 /* OpenWrapSDK */; };
 		ADFA84BD2C17704300A501AB /* PubMaticAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A52C17704300A501AB /* PubMaticAdapter.swift */; };
 		ADFA84BE2C17704300A501AB /* PubMaticAdapterError.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A62C17704300A501AB /* PubMaticAdapterError.swift */; };
 		ADFA84BF2C17704300A501AB /* PubMaticAdapterExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A72C17704300A501AB /* PubMaticAdapterExtras.swift */; };
@@ -71,6 +73,27 @@
 			proxyType = 1;
 			remoteGlobalIDString = ADFA84CA2C17722500A501AB;
 			remoteInfo = ValidateSourceCode;
+		};
+		AD9A00172F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9A00102F2ADD17003E5D77;
+			remoteInfo = PubMaticAdapterSPMDependencies;
+		};
+		AD9A00192F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9A00102F2ADD17003E5D77;
+			remoteInfo = PubMaticAdapterSPMDependencies;
+		};
+		AD9A001B2F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9A00102F2ADD17003E5D77;
+			remoteInfo = PubMaticAdapterSPMDependencies;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -109,6 +132,7 @@
 		AD76A9772D93103400F40CD4 /* Util.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Util.swift; sourceTree = "<group>"; };
 		AD76A9DB2D9311C500F40CD4 /* StaticPubMaticAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = StaticPubMaticAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD76ABFE2D93BCBF00F40CD4 /* OpenWrapSDKClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenWrapSDKClient.swift; sourceTree = "<group>"; };
+		AD9A00132F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = PubMaticAdapterSPMDependencies.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADFA849D2C176E2200A501AB /* PubMaticAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = PubMaticAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADFA84A52C17704300A501AB /* PubMaticAdapter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PubMaticAdapter.swift; sourceTree = "<group>"; };
 		ADFA84A62C17704300A501AB /* PubMaticAdapterError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PubMaticAdapterError.swift; sourceTree = "<group>"; };
@@ -144,6 +168,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AD9A00122F2ADD17003E5D77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD9A00042F2ADD17003E5D77 /* GoogleMobileAds in Frameworks */,
+				AD9A00062F2ADD17003E5D77 /* OpenWrapSDK in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ADFA849A2C176E2200A501AB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -169,8 +202,16 @@
 				ADFA84AD2C17704300A501AB /* PubMaticAdapter */,
 				ADFA84B92C17704300A501AB /* BuildScript */,
 				ADFA84B52C17704300A501AB /* Configuration */,
+				AD9A000F2F2ADD17003E5D77 /* Frameworks */,
 				ADFA849E2C176E2200A501AB /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		AD9A000F2F2ADD17003E5D77 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		ADFA849E2C176E2200A501AB /* Products */ = {
@@ -180,6 +221,7 @@
 				ADFA84D42C17738E00A501AB /* PubMaticAdapter.framework */,
 				AD76A9DB2D9311C500F40CD4 /* StaticPubMaticAdapter.a */,
 				AD6E388C2EA1662400818296 /* PubMaticAdapter.a */,
+				AD9A00132F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies.a */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -235,6 +277,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				AD9A001A2F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = AdapterWithoutValidationScript;
 			productName = Adapter;
@@ -252,10 +295,31 @@
 			buildRules = (
 			);
 			dependencies = (
+				AD9A001C2F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = StaticPubMaticAdapter;
 			productName = Adapter;
 			productReference = AD76A9DB2D9311C500F40CD4 /* StaticPubMaticAdapter.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		AD9A00102F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD9A00142F2ADD17003E5D77 /* Build configuration list for PBXNativeTarget "PubMaticAdapterSPMDependencies" */;
+			buildPhases = (
+				AD9A00112F2ADD17003E5D77 /* Sources */,
+				AD9A00122F2ADD17003E5D77 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PubMaticAdapterSPMDependencies;
+			packageProductDependencies = (
+				AD9A00032F2ADD17003E5D77 /* GoogleMobileAds */,
+				AD9A00052F2ADD17003E5D77 /* OpenWrapSDK */,
+			);
+			productName = PubMaticAdapterSPMDependencies;
+			productReference = AD9A00132F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies.a */;
 			productType = "com.apple.product-type.library.static";
 		};
 		ADFA849C2C176E2200A501AB /* Adapter */ = {
@@ -270,6 +334,7 @@
 			);
 			dependencies = (
 				AD6E38762EA1660200818296 /* PBXTargetDependency */,
+				AD9A00182F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = Adapter;
 			productName = Adapter;
@@ -323,6 +388,10 @@
 				Base,
 			);
 			mainGroup = AD23672D2C176DB300997FF7;
+			packageReferences = (
+				AD9A00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				AD9A00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */,
+			);
 			productRefGroup = ADFA849E2C176E2200A501AB /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -333,6 +402,7 @@
 				ADFA84D32C17738E00A501AB /* PubMaticAdapter */,
 				AD76A9CC2D9311C500F40CD4 /* StaticPubMaticAdapter */,
 				AD6E38792EA1662400818296 /* AdapterWithoutValidationScript */,
+				AD9A00102F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies */,
 			);
 		};
 /* End PBXProject section */
@@ -419,6 +489,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AD9A00112F2ADD17003E5D77 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ADFA84992C176E2200A501AB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -451,6 +528,21 @@
 			target = ADFA84CA2C17722500A501AB /* ValidateSourceCode */;
 			targetProxy = AD6E38752EA1660200818296 /* PBXContainerItemProxy */;
 		};
+		AD9A00182F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9A00102F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies */;
+			targetProxy = AD9A00172F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
+		AD9A001A2F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9A00102F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies */;
+			targetProxy = AD9A00192F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
+		AD9A001C2F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9A00102F2ADD17003E5D77 /* PubMaticAdapterSPMDependencies */;
+			targetProxy = AD9A001B2F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -458,7 +550,18 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ADFA84B22C17704300A501AB /* Adapter.xcconfig */;
 			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				MODULE_MAP_PATH = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -466,7 +569,18 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ADFA84B22C17704300A501AB /* Adapter.xcconfig */;
 			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				MODULE_MAP_PATH = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -530,14 +644,21 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -609,13 +730,20 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -693,14 +821,21 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "$(EXECUTABLE_PREFIX)$(PRODUCT_NAME)";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -772,13 +907,20 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "$(EXECUTABLE_PREFIX)$(PRODUCT_NAME)";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -793,6 +935,39 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AD9A00152F2ADD17003E5D77 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AD9A00162F2ADD17003E5D77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -857,8 +1032,14 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MARKETING_VERSION = "$(inherited)";
 				MODULE_MAP_PATH = "";
@@ -866,6 +1047,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -938,14 +1120,21 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MARKETING_VERSION = "$(inherited)";
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				OTHER_LDFLAGS = (
+					"$(inherited)",
 					"-ObjC",
 					"-l\"c++\"",
 				);
@@ -1093,8 +1282,8 @@
 				LIB_NAME = "$(AD_NETWORK_NAME)Adapter";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = "$(inherited)";
-				MIN_OS_MAJOR_VERSION = 12;
-				MIN_OS_MAJOR_VERSION_64_BIT = 12;
+				MIN_OS_MAJOR_VERSION = 13;
+				MIN_OS_MAJOR_VERSION_64_BIT = 13;
 				MIN_OS_MINOR_VERSION = 0;
 				MIN_OS_MINOR_VERSION_64_BIT = 0;
 				MODULE_MAP_PATH = "";
@@ -1190,8 +1379,8 @@
 				LIB_NAME = "$(AD_NETWORK_NAME)Adapter";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = "$(inherited)";
-				MIN_OS_MAJOR_VERSION = 12;
-				MIN_OS_MAJOR_VERSION_64_BIT = 12;
+				MIN_OS_MAJOR_VERSION = 13;
+				MIN_OS_MAJOR_VERSION_64_BIT = 13;
 				MIN_OS_MINOR_VERSION = 0;
 				MIN_OS_MINOR_VERSION_64_BIT = 0;
 				MODULE_MAP_PATH = "";
@@ -1247,6 +1436,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		AD9A00142F2ADD17003E5D77 /* Build configuration list for PBXNativeTarget "PubMaticAdapterSPMDependencies" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD9A00152F2ADD17003E5D77 /* Debug */,
+				AD9A00162F2ADD17003E5D77 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		ADFA84A42C176E2200A501AB /* Build configuration list for PBXNativeTarget "Adapter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1284,6 +1482,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AD9A00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.6.0;
+			};
+		};
+		AD9A00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PubMatic/OpenWrapSDK-Swift-Package.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AD9A00032F2ADD17003E5D77 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD9A00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		AD9A00052F2ADD17003E5D77 /* OpenWrapSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD9A00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */;
+			productName = OpenWrapSDK;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AD23672E2C176DB300997FF7 /* Project object */;
 }

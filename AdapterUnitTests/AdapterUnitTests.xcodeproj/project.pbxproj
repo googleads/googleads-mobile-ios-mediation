@@ -401,6 +401,10 @@
 		70E0D8682C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8672C47A8AF00241981 /* GoogleMobileAds */; };
 		70E0D86A2C47A8AF00241981 /* MyTargetSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8692C47A8AF00241981 /* MyTargetSDK */; };
 		70E0D86B2C47A8AF00241981 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD770A4D2F7B39D700345679 /* placeholder.swift */; };
+		70E0D8722C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8712C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D8742C47A8AF00241981 /* OpenWrapSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8732C47A8AF00241981 /* OpenWrapSDK */; };
+		70E0D8762C47A8AF00241981 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8752C47A8AF00241981 /* GoogleMobileAds */; };
+		70E0D8782C47A8AF00241981 /* OpenWrapSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 70E0D8772C47A8AF00241981 /* OpenWrapSDK */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2256,6 +2260,8 @@
 			files = (
 				AD30DD5F2E20725500FCEF73 /* PubMaticAdapter.a in Frameworks */,
 				AD30DD602E20725500FCEF73 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8762C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D8782C47A8AF00241981 /* OpenWrapSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2337,6 +2343,8 @@
 			files = (
 				AD6E3B372EA16D2B00818296 /* PubMaticAdapter.a in Frameworks */,
 				AD76A9E92D93126D00F40CD4 /* AdapterUnitTestKit.framework in Frameworks */,
+				70E0D8722C47A8AF00241981 /* GoogleMobileAds in Frameworks */,
+				70E0D8742C47A8AF00241981 /* OpenWrapSDK in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3847,6 +3855,10 @@
 				AD30DD6B2E20731800FCEF73 /* PBXTargetDependency */,
 			);
 			name = PubMaticAdapterLatencyTests;
+			packageProductDependencies = (
+				70E0D8752C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8772C47A8AF00241981 /* OpenWrapSDK */,
+			);
 			productName = AmazonAdapterTests_dup;
 			productReference = AD30DD662E20725500FCEF73 /* PubMaticAdapterLatencyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4021,6 +4033,10 @@
 				AD76A9DF2D93126D00F40CD4 /* PBXTargetDependency */,
 			);
 			name = PubMaticAdapterTests;
+			packageProductDependencies = (
+				70E0D8712C47A8AF00241981 /* GoogleMobileAds */,
+				70E0D8732C47A8AF00241981 /* OpenWrapSDK */,
+			);
 			productName = AmazonAdapterTests_dup;
 			productReference = AD76A9EE2D93126D00F40CD4 /* PubMaticAdapterTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -4504,6 +4520,7 @@
 				70E0D8402C47A8AF00241981 /* XCRemoteSwiftPackageReference "MaioSDK-v2-iOS" */,
 				70E0D8502C47A8AF00241981 /* XCRemoteSwiftPackageReference "MintegralAdSDK-Swift-Package" */,
 				70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */,
+				70E0D8702C47A8AF00241981 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */,
 			);
 			productRefGroup = AD6FA0362A16BF4A007335D2 /* Products */;
 			projectDirPath = "";
@@ -9469,6 +9486,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.PubmaticAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -9541,6 +9563,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.PubmaticAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -10722,6 +10749,11 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.PubmaticAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -10793,6 +10825,11 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = google.PubmaticAdapterTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -13518,6 +13555,14 @@
 				version = 5.48.0;
 			};
 		};
+		70E0D8702C47A8AF00241981 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PubMatic/OpenWrapSDK-Swift-Package.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.6.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -13895,6 +13940,26 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 70E0D8602C47A8AF00241981 /* XCRemoteSwiftPackageReference "mytarget-ios-spm" */;
 			productName = MyTargetSDK;
+		};
+		70E0D8712C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8732C47A8AF00241981 /* OpenWrapSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8702C47A8AF00241981 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */;
+			productName = OpenWrapSDK;
+		};
+		70E0D8752C47A8AF00241981 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		70E0D8772C47A8AF00241981 /* OpenWrapSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70E0D8702C47A8AF00241981 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */;
+			productName = OpenWrapSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
