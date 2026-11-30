@@ -51,6 +51,8 @@
 		AD6E384B2EA165DC00818296 /* InterstitialAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84AA2C17704300A501AB /* InterstitialAdLoader.swift */; };
 		AD6E384C2EA165DC00818296 /* VerveAdapterExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A72C17704300A501AB /* VerveAdapterExtras.swift */; };
 		AD6E384D2EA165DC00818296 /* HyBidClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD677D172DBC0BF70012621D /* HyBidClient.swift */; };
+		AD9B00042F2ADD17003E5D77 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = AD9B00032F2ADD17003E5D77 /* GoogleMobileAds */; };
+		AD9B00062F2ADD17003E5D77 /* HyBid in Frameworks */ = {isa = PBXBuildFile; productRef = AD9B00052F2ADD17003E5D77 /* HyBid */; };
 		ADA2F7CE2D9DBB7D005D9ECA /* Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA2F7CD2D9DBB7B005D9ECA /* Util.swift */; };
 		ADFA84BD2C17704300A501AB /* VerveAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A52C17704300A501AB /* VerveAdapter.swift */; };
 		ADFA84BE2C17704300A501AB /* VerveAdapterError.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA84A62C17704300A501AB /* VerveAdapterError.swift */; };
@@ -68,6 +70,27 @@
 			proxyType = 1;
 			remoteGlobalIDString = ADFA84CA2C17722500A501AB;
 			remoteInfo = ValidateSourceCode;
+		};
+		AD9B00172F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9B00102F2ADD17003E5D77;
+			remoteInfo = VerveAdapterSPMDependencies;
+		};
+		AD9B00192F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9B00102F2ADD17003E5D77;
+			remoteInfo = VerveAdapterSPMDependencies;
+		};
+		AD9B001B2F2ADD17003E5D77 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD23672E2C176DB300997FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9B00102F2ADD17003E5D77;
+			remoteInfo = VerveAdapterSPMDependencies;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -105,6 +128,7 @@
 		AD52F6FB2E0241AE002CFB64 /* StaticVerveAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = StaticVerveAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD677D172DBC0BF70012621D /* HyBidClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HyBidClient.swift; sourceTree = "<group>"; };
 		AD6E38532EA165DC00818296 /* VerveAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = VerveAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD9B00132F2ADD17003E5D77 /* VerveAdapterSPMDependencies.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = VerveAdapterSPMDependencies.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADA2F7CD2D9DBB7B005D9ECA /* Util.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Util.swift; sourceTree = "<group>"; };
 		ADFA849D2C176E2200A501AB /* VerveAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = VerveAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		ADFA84A52C17704300A501AB /* VerveAdapter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VerveAdapter.swift; sourceTree = "<group>"; };
@@ -140,6 +164,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AD9B00122F2ADD17003E5D77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD9B00042F2ADD17003E5D77 /* GoogleMobileAds in Frameworks */,
+				AD9B00062F2ADD17003E5D77 /* HyBid in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ADFA849A2C176E2200A501AB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -165,8 +198,16 @@
 				ADFA84AD2C17704300A501AB /* VerveAdapter */,
 				ADFA84B92C17704300A501AB /* BuildScript */,
 				ADFA84B52C17704300A501AB /* Configuration */,
+				AD9B000F2F2ADD17003E5D77 /* Frameworks */,
 				ADFA849E2C176E2200A501AB /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		AD9B000F2F2ADD17003E5D77 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		ADFA849E2C176E2200A501AB /* Products */ = {
@@ -176,6 +217,7 @@
 				ADFA84D42C17738E00A501AB /* VerveAdapter.framework */,
 				AD52F6FB2E0241AE002CFB64 /* StaticVerveAdapter.a */,
 				AD6E38532EA165DC00818296 /* VerveAdapter.a */,
+				AD9B00132F2ADD17003E5D77 /* VerveAdapterSPMDependencies.a */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -231,6 +273,7 @@
 			);
 			dependencies = (
 				AD6E38402EA165D600818296 /* PBXTargetDependency */,
+				AD9B001C2F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = StaticVerveAdapter;
 			productName = Adapter;
@@ -248,10 +291,31 @@
 			buildRules = (
 			);
 			dependencies = (
+				AD9B001A2F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = AdapterWithoutValidationScript;
 			productName = Adapter;
 			productReference = AD6E38532EA165DC00818296 /* VerveAdapter.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		AD9B00102F2ADD17003E5D77 /* VerveAdapterSPMDependencies */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD9B00142F2ADD17003E5D77 /* Build configuration list for PBXNativeTarget "VerveAdapterSPMDependencies" */;
+			buildPhases = (
+				AD9B00112F2ADD17003E5D77 /* Sources */,
+				AD9B00122F2ADD17003E5D77 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VerveAdapterSPMDependencies;
+			packageProductDependencies = (
+				AD9B00032F2ADD17003E5D77 /* GoogleMobileAds */,
+				AD9B00052F2ADD17003E5D77 /* HyBid */,
+			);
+			productName = VerveAdapterSPMDependencies;
+			productReference = AD9B00132F2ADD17003E5D77 /* VerveAdapterSPMDependencies.a */;
 			productType = "com.apple.product-type.library.static";
 		};
 		ADFA849C2C176E2200A501AB /* Adapter */ = {
@@ -265,6 +329,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				AD9B00182F2ADD17003E5D77 /* PBXTargetDependency */,
 			);
 			name = Adapter;
 			productName = Adapter;
@@ -318,6 +383,10 @@
 				Base,
 			);
 			mainGroup = AD23672D2C176DB300997FF7;
+			packageReferences = (
+				AD9B00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				AD9B00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "hybid-ios-spm-sdk" */,
+			);
 			productRefGroup = ADFA849E2C176E2200A501AB /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -328,6 +397,7 @@
 				ADFA84D32C17738E00A501AB /* VerveAdapter */,
 				AD52F6EB2E0241AE002CFB64 /* StaticVerveAdapter */,
 				AD6E38412EA165DC00818296 /* AdapterWithoutValidationScript */,
+				AD9B00102F2ADD17003E5D77 /* VerveAdapterSPMDependencies */,
 			);
 		};
 /* End PBXProject section */
@@ -412,6 +482,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AD9B00112F2ADD17003E5D77 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ADFA84992C176E2200A501AB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -443,6 +520,21 @@
 			target = ADFA84CA2C17722500A501AB /* ValidateSourceCode */;
 			targetProxy = AD6E383F2EA165D600818296 /* PBXContainerItemProxy */;
 		};
+		AD9B00182F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9B00102F2ADD17003E5D77 /* VerveAdapterSPMDependencies */;
+			targetProxy = AD9B00172F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
+		AD9B001A2F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9B00102F2ADD17003E5D77 /* VerveAdapterSPMDependencies */;
+			targetProxy = AD9B00192F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
+		AD9B001C2F2ADD17003E5D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9B00102F2ADD17003E5D77 /* VerveAdapterSPMDependencies */;
+			targetProxy = AD9B001B2F2ADD17003E5D77 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -450,7 +542,18 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ADFA84B22C17704300A501AB /* Adapter.xcconfig */;
 			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				MODULE_MAP_PATH = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
@@ -458,7 +561,18 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ADFA84B22C17704300A501AB /* Adapter.xcconfig */;
 			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				MODULE_MAP_PATH = "";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -522,14 +636,23 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -598,13 +721,22 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -679,14 +811,23 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "${PRODUCT_NAME}";
@@ -755,13 +896,22 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "${PRODUCT_NAME}";
@@ -773,6 +923,39 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AD9B00152F2ADD17003E5D77 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AD9B00162F2ADD17003E5D77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -836,14 +1019,23 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "${PRODUCT_NAME}";
@@ -912,13 +1104,22 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				INFOPLIST_OUTPUT_FORMAT = "same-as-input";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LIB_NAME = "${PRODUCT_NAME}";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SDKROOT)/usr/lib/swift",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
 				MODULE_MAP_PATH = "";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = "-ObjC";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PLIST_FILE_OUTPUT_FORMAT = "same-as-input";
 				PRODUCT_MODULE_NAME = "${PRODUCT_NAME}";
 				PRODUCT_NAME = "${PRODUCT_NAME}";
@@ -1063,8 +1264,8 @@
 				LIB_NAME = "$(AD_NETWORK_NAME)Adapter";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = "$(inherited)";
-				MIN_OS_MAJOR_VERSION = 12;
-				MIN_OS_MAJOR_VERSION_64_BIT = 12;
+				MIN_OS_MAJOR_VERSION = 13;
+				MIN_OS_MAJOR_VERSION_64_BIT = 13;
 				MIN_OS_MINOR_VERSION = 0;
 				MIN_OS_MINOR_VERSION_64_BIT = 0;
 				MODULE_MAP_PATH = "";
@@ -1160,8 +1361,8 @@
 				LIB_NAME = "$(AD_NETWORK_NAME)Adapter";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = "$(inherited)";
-				MIN_OS_MAJOR_VERSION = 12;
-				MIN_OS_MAJOR_VERSION_64_BIT = 12;
+				MIN_OS_MAJOR_VERSION = 13;
+				MIN_OS_MAJOR_VERSION_64_BIT = 13;
 				MIN_OS_MINOR_VERSION = 0;
 				MIN_OS_MINOR_VERSION_64_BIT = 0;
 				MODULE_MAP_PATH = "";
@@ -1217,6 +1418,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		AD9B00142F2ADD17003E5D77 /* Build configuration list for PBXNativeTarget "VerveAdapterSPMDependencies" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD9B00152F2ADD17003E5D77 /* Debug */,
+				AD9B00162F2ADD17003E5D77 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		ADFA84A42C176E2200A501AB /* Build configuration list for PBXNativeTarget "Adapter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1254,6 +1464,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AD9B00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
+		AD9B00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "hybid-ios-spm-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/vervegroup/hybid-ios-spm-sdk.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.9.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AD9B00032F2ADD17003E5D77 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD9B00012F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		AD9B00052F2ADD17003E5D77 /* HyBid */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD9B00022F2ADD17003E5D77 /* XCRemoteSwiftPackageReference "hybid-ios-spm-sdk" */;
+			productName = HyBid;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AD23672E2C176DB300997FF7 /* Project object */;
 }

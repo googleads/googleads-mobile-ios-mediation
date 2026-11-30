@@ -2,9 +2,18 @@
 # Combine iOS Device and Simulator libraries for the various architectures
 # into a single dynamic framework.
 
+set -eo pipefail
+
+# Required for new build system
+OBJROOT="${OBJROOT}/DependentBuilds"
+
 # Remove build directories if exist.
 if [ -d "${BUILT_PRODUCTS_DIR}" ]; then
   rm -rf "${BUILT_PRODUCTS_DIR}"
+fi
+if [ -n "${BUILD_DIR}" ] && [ -n "${CONFIGURATION}" ]; then
+  rm -rf "${BUILD_DIR}/${CONFIGURATION}-iphoneos" \
+    "${BUILD_DIR}/${CONFIGURATION}-iphonesimulator"
 fi
 
 # Remove framework if exists.
@@ -23,7 +32,7 @@ createFramework() {
   mkdir -p "${TEMP_FRAMEWORK_LOCATION}"
 
   # Build the static library for the specified sdk and architecture.
-  xcodebuild -target Adapter \
+  xcodebuild -scheme Adapter \
   -configuration "${CONFIGURATION}" \
   -sdk "${1}" \
   ARCHS="${2}" \
@@ -32,7 +41,7 @@ createFramework() {
   OBJROOT="${OBJROOT}/${1}" \
   ONLY_ACTIVE_ARCH=NO \
   SYMROOT="${SYMROOT}" \
-  "${ACTION}"
+  "build"
 
   # Create framework using lipo.
   lipo -create "${BUILD_DIR}/${CONFIGURATION}-$1/${LIB_NAME}.a" -output "${TEMP_FRAMEWORK_LOCATION}/${FRAMEWORK_NAME}"
@@ -59,7 +68,7 @@ createFramework() {
   mkdir -p "${TEMP_FRAMEWORK_OBJROOT_DIR}"
   mkdir -p "${TEMP_FRAMEWORK_SYMROOT_DIR}"
 
-  xcodebuild -target VerveAdapter \
+  xcodebuild -scheme VerveAdapter \
   -configuration "${CONFIGURATION}" \
   -sdk "${1}" \
   ARCHS="${2}" \
