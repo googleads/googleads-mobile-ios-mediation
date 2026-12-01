@@ -19,7 +19,9 @@ typedef NS_ENUM(NSInteger, GADMAdapterChartboostErrorCode) {
   /// Missing server parameters.
   GADMAdapterChartboostErrorInvalidServerParameters = 101,
   /// The Chartboost SDK returned an initialization error.
-  GADMAdapterChartboostErrorInitializationFailure = 102,
+  GADMAdapterChartboostErrorInitializationFailure __deprecated_msg(
+      "This error code is no longer used. Initialization failures now report the Chartboost "
+      "SDK's error domain and code directly.") = 102,
   /// The Chartboost  Ad is not cached at show time.
   GADMAdapterChartboostErrorAdNotCached = 103,
   /// Banner Size Mismatch.
