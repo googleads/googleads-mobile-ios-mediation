@@ -1178,7 +1178,7 @@
 			repositoryURL = "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.7.0;
+				version = 13.7.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

@@ -13517,7 +13517,7 @@
 			repositoryURL = "https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 13.7.0;
+				version = 13.7.1;
 			};
 		};
 		70E0D7E02C47A8AF00241981 /* XCRemoteSwiftPackageReference "BigoADS-Swift-Package" */ = {
