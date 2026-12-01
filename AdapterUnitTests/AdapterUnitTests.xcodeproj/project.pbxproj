@@ -13589,7 +13589,7 @@
 			repositoryURL = "https://github.com/myTargetSDK/mytarget-ios-spm.git";
 			requirement = {
 				kind = exactVersion;
-				version = 5.48.0;
+				version = 5.49.0;
 			};
 		};
 		70E0D8702C47A8AF00241981 /* XCRemoteSwiftPackageReference "OpenWrapSDK-Swift-Package" */ = {
