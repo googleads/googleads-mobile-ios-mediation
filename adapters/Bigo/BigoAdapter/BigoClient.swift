@@ -58,6 +58,9 @@ protocol BigoClient: NSObject {
     for slotId: String, bidPayLoad: String, watermark: Data,
     delegate: BigoInterstitialAdLoaderDelegate)
 
+  /// Loads a waterfall interstitial ad from BigoADS.
+  func loadInterstitialAd(for slotId: String, delegate: BigoInterstitialAdLoaderDelegate)
+
   /// Presents the Bigo interstitial ad.
   func presentInterstitialAd(
     _ ad: BigoInterstitialAd, viewController: UIViewController,
@@ -152,6 +155,13 @@ final class BigoClientImpl: NSObject, BigoClient {
     let request = BigoInterstitialAdRequest(slotId: slotId)
     request.setServerBidPayload(bidPayLoad)
     request.encodedImageData = watermark
+    interstitialAdLoader = BigoInterstitialAdLoader(interstitialAdLoaderDelegate: delegate)
+    interstitialAdLoader?.ext = Self.extString
+    interstitialAdLoader?.loadAd(request)
+  }
+
+  func loadInterstitialAd(for slotId: String, delegate: any BigoInterstitialAdLoaderDelegate) {
+    let request = BigoInterstitialAdRequest(slotId: slotId)
     interstitialAdLoader = BigoInterstitialAdLoader(interstitialAdLoaderDelegate: delegate)
     interstitialAdLoader?.ext = Self.extString
     interstitialAdLoader?.loadAd(request)

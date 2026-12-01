@@ -72,6 +72,19 @@ final class FakeBigoClient: NSObject, BigoClient {
     watermark: Data,
     delegate: any BigoInterstitialAdLoaderDelegate
   ) {
+    lastLoadType = .rtb
+    lastLoadSlotId = slotId
+    if shouldAdLoadSucceed {
+      delegate.onInterstitialAdLoaded(BigoInterstitialAd())
+    } else {
+      delegate.onInterstitialAdLoadError?(
+        BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load."))
+    }
+  }
+
+  func loadInterstitialAd(for slotId: String, delegate: any BigoInterstitialAdLoaderDelegate) {
+    lastLoadType = .waterfall
+    lastLoadSlotId = slotId
     if shouldAdLoadSucceed {
       delegate.onInterstitialAdLoaded(BigoInterstitialAd())
     } else {
