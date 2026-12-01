@@ -115,6 +115,19 @@ final class FakeBigoClient: NSObject, BigoClient {
     watermark: Data,
     delegate: any BigoRewardVideoAdLoaderDelegate
   ) {
+    lastLoadType = .rtb
+    lastLoadSlotId = slotId
+    if shouldAdLoadSucceed {
+      delegate.onRewardVideoAdLoaded(BigoRewardVideoAd())
+    } else {
+      delegate.onRewardVideoAdLoadError?(
+        BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load."))
+    }
+  }
+
+  func loadRewardVideoAd(for slotId: String, delegate: any BigoRewardVideoAdLoaderDelegate) {
+    lastLoadType = .waterfall
+    lastLoadSlotId = slotId
     if shouldAdLoadSucceed {
       delegate.onRewardVideoAdLoaded(BigoRewardVideoAd())
     } else {

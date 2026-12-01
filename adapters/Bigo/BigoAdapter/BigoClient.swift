@@ -71,6 +71,9 @@ protocol BigoClient: NSObject {
     for slotId: String, bidPayLoad: String, watermark: Data,
     delegate: BigoRewardVideoAdLoaderDelegate)
 
+  /// Loads a waterfall reward video ad from BigoADS.
+  func loadRewardVideoAd(for slotId: String, delegate: BigoRewardVideoAdLoaderDelegate)
+
   /// Presents the Bigo reward video ad.
   func presentRewardVideoAd(
     _ ad: BigoRewardVideoAd, viewController: UIViewController,
@@ -184,6 +187,13 @@ final class BigoClientImpl: NSObject, BigoClient {
     let request = BigoRewardVideoAdRequest(slotId: slotId)
     request.setServerBidPayload(bidPayLoad)
     request.encodedImageData = watermark
+    rewardVideoAdLoader = BigoRewardVideoAdLoader(rewardVideoAdLoaderDelegate: delegate)
+    rewardVideoAdLoader?.ext = Self.extString
+    rewardVideoAdLoader?.loadAd(request)
+  }
+
+  func loadRewardVideoAd(for slotId: String, delegate: any BigoRewardVideoAdLoaderDelegate) {
+    let request = BigoRewardVideoAdRequest(slotId: slotId)
     rewardVideoAdLoader = BigoRewardVideoAdLoader(rewardVideoAdLoaderDelegate: delegate)
     rewardVideoAdLoader?.ext = Self.extString
     rewardVideoAdLoader?.loadAd(request)
