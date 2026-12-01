@@ -301,4 +301,127 @@ final class BigoAdapterTest: XCTestCase {
     wait(for: [expectation], timeout: 10)
   }
 
+  // MARK: - Waterfall helpers
+
+  func testApplicationIdFromAdConfiguration_returnsApplicationId() throws {
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": "test_id"]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+
+    XCTAssertEqual(try Util.applicationId(from: config), "test_id")
+  }
+
+  func testApplicationIdFromAdConfiguration_throws_whenMissing() {
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = AUTKMediationCredentials()
+
+    XCTAssertThrowsError(try Util.applicationId(from: config)) { error in
+      XCTAssertEqual(
+        (error as? BigoAdapterError)?.errorCode, .serverConfigurationMissingApplicationID)
+    }
+  }
+
+  func testApplicationIdFromAdConfiguration_throws_whenEmpty() {
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": ""]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+
+    XCTAssertThrowsError(try Util.applicationId(from: config)) { error in
+      XCTAssertEqual(
+        (error as? BigoAdapterError)?.errorCode, .serverConfigurationMissingApplicationID)
+    }
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_whenInitialized_doesNotInitialize() {
+    fakeClient.initialize(with: "test_id", testMode: false) {}
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": "new_id"]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+    var completionError: NSError? = NSError(domain: "unset", code: 0)
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { error in
+      completionError = error
+    }
+
+    XCTAssertNil(completionError)
+    XCTAssertEqual(fakeClient.applicationId, "test_id")
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_whenNotInitialized_initializesWithApplicationId() {
+    BigoAdapterExtras.testMode = true
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": "test_id"]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+    var completionError: NSError? = NSError(domain: "unset", code: 0)
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { error in
+      completionError = error
+    }
+
+    XCTAssertNil(completionError)
+    XCTAssertEqual(fakeClient.applicationId, "test_id")
+    XCTAssertEqual(fakeClient.testMode, true)
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_invokesCompletionOnMainThread_whenOffMainThread() {
+    fakeClient.invokeInitializeCompletionOffMainThread = true
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": "test_id"]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+    let expectation = expectation(description: "completion called on main thread")
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { error in
+      XCTAssertNil(error)
+      XCTAssertTrue(Thread.isMainThread)
+      expectation.fulfill()
+    }
+
+    wait(for: [expectation], timeout: 10)
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_whenNotInitializedAndMissingAppId_fails() {
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = AUTKMediationCredentials()
+    var completionError: NSError?
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { error in
+      completionError = error
+    }
+
+    XCTAssertEqual(completionError?.domain, BigoAdapterError.domain)
+    XCTAssertEqual(
+      completionError?.code,
+      BigoAdapterError.ErrorCode.serverConfigurationMissingApplicationID.rawValue)
+    XCTAssertFalse(fakeClient.isInitialized())
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_whenNotInitialized_appliesPrivacyBeforeInitializing() {
+    MobileAds.shared.requestConfiguration.tagForChildDirectedTreatment = true
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["application_id": "test_id"]
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = credentials
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { _ in }
+
+    XCTAssertEqual(fakeClient.bigoConsentOptionsCOPPA, false)
+    XCTAssertEqual(fakeClient.applicationId, "test_id")
+  }
+
+  func testPrepareBigoSDKForWaterfallAdLoad_whenInitialized_doesNotModifyPrivacy() {
+    fakeClient.initialize(with: "test_id", testMode: false) {}
+    MobileAds.shared.requestConfiguration.tagForChildDirectedTreatment = true
+    let config = AUTKMediationInterstitialAdConfiguration()
+    config.credentials = AUTKMediationCredentials()
+
+    Util.prepareBigoSDKForWaterfallAdLoad(adConfiguration: config, client: fakeClient) { _ in }
+
+    XCTAssertNil(fakeClient.bigoConsentOptionsCOPPA)
+  }
+
 }

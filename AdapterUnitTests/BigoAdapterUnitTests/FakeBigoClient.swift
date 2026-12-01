@@ -25,8 +25,11 @@ final class FakeBigoClient: NSObject, BigoClient {
 
   var bigoConsentOptionsCOPPA: Bool?
 
-  var applicationId: String?
+  private(set) var applicationId: String?
   var testMode: Bool?
+
+  /// When true, `initialize` invokes its completion on a background queue.
+  var invokeInitializeCompletionOffMainThread: Bool = false
 
   func initialize(
     with applicationId: String,
@@ -35,7 +38,18 @@ final class FakeBigoClient: NSObject, BigoClient {
   ) {
     self.applicationId = applicationId
     self.testMode = testMode
-    completion()
+    if invokeInitializeCompletionOffMainThread {
+      nonisolated(unsafe) let completion = completion
+      DispatchQueue.global().async {
+        completion()
+      }
+    } else {
+      completion()
+    }
+  }
+
+  func isInitialized() -> Bool {
+    return applicationId != nil
   }
 
   func getBidderToken() -> String? {
@@ -176,7 +190,6 @@ final class FakeBigoClient: NSObject, BigoClient {
     // old, and a value of "NO" indicates that the user is a child under 13
     // years old.
     if ageRestrictedTreatment == .child || isChild == true || isUnderAge == true {
-      BigoAdSdk.setUserConsentWithOption(BigoConsentOptionsCOPPA, consent: false)
       bigoConsentOptionsCOPPA = false
     } else if isChild == false || isUnderAge == false {
       bigoConsentOptionsCOPPA = true
