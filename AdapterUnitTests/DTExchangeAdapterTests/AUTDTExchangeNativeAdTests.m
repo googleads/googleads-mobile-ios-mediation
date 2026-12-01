@@ -213,7 +213,8 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
 
   [self loadNativeAdWithOptions:@[ options ]];
 
-  OCMVerify([_IANativeAdSpotBuilderMock setPrivacyIconPosition:IANativeAdPrivacyIconPositionTopLeft]);
+  OCMVerify(
+      [_IANativeAdSpotBuilderMock setPrivacyIconPosition:IANativeAdPrivacyIconPositionTopLeft]);
 }
 
 - (void)testLoadNativeAdKeepsBottomLeftWithoutNativeAdViewAdOptions {
@@ -242,8 +243,9 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
 - (void)testPrivacyIconPositionFromOptionsIsBottomLeftWithoutNativeAdViewAdOptions {
   XCTAssertEqual(GADMAdapterFyberPrivacyIconPositionFromOptions(@[]),
                  IANativeAdPrivacyIconPositionBottomLeft);
-  XCTAssertEqual(GADMAdapterFyberPrivacyIconPositionFromOptions(@[ [[GADVideoOptions alloc] init] ]),
-                 IANativeAdPrivacyIconPositionBottomLeft);
+  XCTAssertEqual(
+      GADMAdapterFyberPrivacyIconPositionFromOptions(@[ [[GADVideoOptions alloc] init] ]),
+      IANativeAdPrivacyIconPositionBottomLeft);
 }
 
 - (void)testLoadNativeAdSuccess {
@@ -493,6 +495,18 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
          clickableAssetViews:clickableAssetViews
       nonclickableAssetViews:@{}
               viewController:[[UIViewController alloc] init]];
+
+  OCMVerifyAll(_nativeAdAssetsMock);
+}
+
+- (void)testDidUntrackViewUnregistersViews {
+  OCMExpect([_nativeAdAssetsMock unregisterViews]);
+
+  AUTKMediationNativeAdEventDelegate *eventDelegate =
+      [self loadNativeAdSuccessWithSpotId:kDTExchangeSpotID];
+  id<GADMediationNativeAd> nativeAd = eventDelegate.nativeAd;
+
+  [nativeAd didUntrackView:[[UIView alloc] init]];
 
   OCMVerifyAll(_nativeAdAssetsMock);
 }
