@@ -173,17 +173,47 @@ final class BigoBannerAdTests: XCTestCase {
     }
   }
 
-  func testLoadBannerAd_fails_whenMissingBidResposne() {
+  func testLoadBannerAd_waterfall_succeeds_withoutBidResponse() {
+    fakeClient.shouldAdLoadSucceed = true
+    fakeClient.initialize(with: "test_id", testMode: false) {}
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["slot_id": "test"]
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
     let config = AUTKMediationBannerAdConfiguration()
     config.adSize = AdSizeBanner
     config.credentials = credentials
-    config.watermark = Data(repeating: 1, count: 1)
-    let expectedError = BigoAdapterError(errorCode: .invalidAdConfiguration, description: "")
+
+    AUTKWaitAndAssertLoadBannerAd(adapter, config)
+
+    XCTAssertEqual(fakeClient.lastLoadType, .waterfall)
+    XCTAssertEqual(fakeClient.lastLoadSlotId, "test")
+  }
+
+  func testLoadBannerAd_waterfall_fails_whenSizeIsNotSupported() {
+    // The size check must run before the BigoADS SDK is initialized.
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
+    let config = AUTKMediationBannerAdConfiguration()
+    config.adSize = adSizeFor(cgSize: CGSize(width: 250, height: 50))
+    config.credentials = credentials
+    let expectedError = BigoAdapterError(errorCode: .unsupportedBannerSize, description: "")
       .toNSError()
 
     AUTKWaitAndAssertLoadBannerAdFailure(adapter, config, expectedError)
+    XCTAssertNil(fakeClient.lastLoadType)
+    XCTAssertFalse(fakeClient.isInitialized())
+  }
+
+  func testLoadBannerAd_waterfall_fails_whenBigoADSFailsToLoad() {
+    fakeClient.shouldAdLoadSucceed = false
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
+    let config = AUTKMediationBannerAdConfiguration()
+    config.adSize = AdSizeBanner
+    config.credentials = credentials
+    let expectedError = NSError(domain: "com.google.mediation.bigo", code: 12345, userInfo: [:])
+
+    AUTKWaitAndAssertLoadBannerAdFailure(adapter, config, expectedError)
+    XCTAssertEqual(fakeClient.lastLoadType, .waterfall)
   }
 
   func testLoadBannerAd_fails_whenWatermarkIsMissing() {

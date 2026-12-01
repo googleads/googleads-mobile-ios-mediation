@@ -31,6 +31,16 @@ final class FakeBigoClient: NSObject, BigoClient {
   /// When true, `initialize` invokes its completion on a background queue.
   var invokeInitializeCompletionOffMainThread: Bool = false
 
+  enum LoadType {
+    case waterfall
+    case rtb
+  }
+
+  /// The type of the last ad load request.
+  private(set) var lastLoadType: LoadType?
+
+  /// The slot ID of the last ad load.
+  var lastLoadSlotId: String?
   func initialize(
     with applicationId: String,
     testMode: Bool,
@@ -156,11 +166,29 @@ final class FakeBigoClient: NSObject, BigoClient {
     watermark: Data,
     delegate: any BigoBannerAdLoaderDelegate
   ) {
+    lastLoadType = .rtb
+    lastLoadSlotId = slotId
     if shouldAdLoadSucceed {
       delegate.onBannerAdLoaded(BigoBannerAd())
     } else {
       delegate.onBannerAdLoadError?(
         BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load."))
+    }
+  }
+
+  func loadBannerAd(
+    for slotId: String,
+    adSize: BigoAdSize,
+    delegate: any BigoBannerAdLoaderDelegate
+  ) {
+    lastLoadType = .waterfall
+    lastLoadSlotId = slotId
+    if shouldAdLoadSucceed {
+      delegate.onBannerAdLoaded(BigoBannerAd())
+    } else {
+      delegate.onBannerAdLoadError?(
+        BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load.")
+      )
     }
   }
 
