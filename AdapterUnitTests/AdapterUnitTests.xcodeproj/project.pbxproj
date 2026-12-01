@@ -13493,7 +13493,7 @@
 			repositoryURL = "https://github.com/bytedance/AdsGlobalPackage.git";
 			requirement = {
 				kind = exactVersion;
-				version = "8.4.0-release.8";
+				version = "8.4.0-release.9";
 			};
 		};
 		70E0D7902C47A8AF00241981 /* XCRemoteSwiftPackageReference "Unity-Ads-Swift-Package" */ = {
