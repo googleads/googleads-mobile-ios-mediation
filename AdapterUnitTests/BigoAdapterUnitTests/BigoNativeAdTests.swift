@@ -30,6 +30,9 @@ final class BigoNativeAdTests: XCTestCase {
     config.watermark = Data(repeating: 1, count: 1)
 
     AUTKWaitAndAssertLoadNativeAd(adapter, config)
+
+    XCTAssertEqual(fakeClient.lastLoadType, .rtb)
+    XCTAssertFalse(fakeClient.isInitialized())
   }
 
   func testLoadRtbNativeAd_fails_whenBigoADSFailsToLoad() {
@@ -59,16 +62,44 @@ final class BigoNativeAdTests: XCTestCase {
     AUTKWaitAndAssertLoadNativeAdFailure(adapter, config, expectedError)
   }
 
-  func testLoadRtbNativeAd_fails_whenBidResponseIsMissing() {
+  func testLoadWaterfallNativeAd_succeeds_withoutBidResponse() {
+    fakeClient.shouldAdLoadSucceed = true
+    fakeClient.initialize(with: "test_id", testMode: false) {}
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["slot_id": "test"]
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
     let config = AUTKMediationNativeAdConfiguration()
     config.credentials = credentials
-    config.watermark = Data(repeating: 1, count: 1)
-    let expectedError = BigoAdapterError(errorCode: .invalidAdConfiguration, description: "")
-      .toNSError()
+
+    AUTKWaitAndAssertLoadNativeAd(adapter, config)
+
+    XCTAssertEqual(fakeClient.lastLoadType, .waterfall)
+    XCTAssertEqual(fakeClient.lastLoadSlotId, "test")
+  }
+
+  func testLoadWaterfallNativeAd_whenSDKNotInitialized_initializesThenLoadsAd() {
+    fakeClient.shouldAdLoadSucceed = true
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
+    let config = AUTKMediationNativeAdConfiguration()
+    config.credentials = credentials
+
+    AUTKWaitAndAssertLoadNativeAd(adapter, config)
+
+    XCTAssertTrue(fakeClient.isInitialized())
+    XCTAssertEqual(fakeClient.lastLoadType, .waterfall)
+    XCTAssertEqual(fakeClient.lastLoadSlotId, "test")
+  }
+
+  func testLoadWaterfallNativeAd_fails_whenBigoADSFailsToLoad() {
+    fakeClient.shouldAdLoadSucceed = false
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["slot_id": "test", "application_id": "test_id"]
+    let config = AUTKMediationNativeAdConfiguration()
+    config.credentials = credentials
+    let expectedError = NSError(domain: "com.google.mediation.bigo", code: 12345, userInfo: [:])
 
     AUTKWaitAndAssertLoadNativeAdFailure(adapter, config, expectedError)
+    XCTAssertEqual(fakeClient.lastLoadType, .waterfall)
   }
 
   func testLoadRtbNativeAd_fails_whenWatermarkIsMissing() {

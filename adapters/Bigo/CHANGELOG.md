@@ -1,7 +1,7 @@
 ## BIGO Ads iOS Mediation Adapter Changelog
 
 #### Next Version
-- Added waterfall support for banner, interstitial, rewarded, and rewarded interstitial ads.
+- Added waterfall support for banner, interstitial, rewarded, rewarded interstitial, and native ads.
 
 #### [Version 6.2.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/bigo/BigoAdapter-6.2.0.0.zip)
 - Verified compatibility with BIGO Ads SDK version 6.2.0.

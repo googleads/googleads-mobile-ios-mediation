@@ -224,6 +224,19 @@ final class FakeBigoClient: NSObject, BigoClient {
     watermark: Data,
     delegate: any BigoNativeAdLoaderDelegate
   ) {
+    lastLoadType = .rtb
+    lastLoadSlotId = slotId
+    if shouldAdLoadSucceed {
+      delegate.onNativeAdLoaded(BigoNativeAd())
+    } else {
+      delegate.onNativeAdLoadError?(
+        BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load."))
+    }
+  }
+
+  func loadNativeAd(for slotId: String, delegate: any BigoNativeAdLoaderDelegate) {
+    lastLoadType = .waterfall
+    lastLoadSlotId = slotId
     if shouldAdLoadSucceed {
       delegate.onNativeAdLoaded(BigoNativeAd())
     } else {

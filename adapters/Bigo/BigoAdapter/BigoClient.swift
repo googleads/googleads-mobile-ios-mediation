@@ -102,6 +102,9 @@ protocol BigoClient: NSObject {
   func loadRTBNativeAd(
     for slotId: String, bidPayLoad: String, watermark: Data, delegate: BigoNativeAdLoaderDelegate)
 
+  /// Loads a waterfall native ad from BigoADS.
+  func loadNativeAd(for slotId: String, delegate: BigoNativeAdLoaderDelegate)
+
 }
 
 final class BigoClientImpl: NSObject, BigoClient {
@@ -266,6 +269,13 @@ final class BigoClientImpl: NSObject, BigoClient {
     let request = BigoNativeAdRequest(slotId: slotId)
     request.setServerBidPayload(bidPayLoad)
     request.encodedImageData = watermark
+    nativeAdLoader = BigoNativeAdLoader(nativeAdLoaderDelegate: delegate)
+    nativeAdLoader?.ext = Self.extString
+    nativeAdLoader?.loadAd(request)
+  }
+
+  func loadNativeAd(for slotId: String, delegate: any BigoNativeAdLoaderDelegate) {
+    let request = BigoNativeAdRequest(slotId: slotId)
     nativeAdLoader = BigoNativeAdLoader(nativeAdLoaderDelegate: delegate)
     nativeAdLoader?.ext = Self.extString
     nativeAdLoader?.loadAd(request)
