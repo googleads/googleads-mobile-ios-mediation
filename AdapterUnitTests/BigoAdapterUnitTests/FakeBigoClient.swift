@@ -160,6 +160,19 @@ final class FakeBigoClient: NSObject, BigoClient {
     watermark: Data,
     delegate: any BigoSplashAdLoaderDelegate
   ) {
+    lastLoadType = .rtb
+    lastLoadSlotId = slotId
+    if shouldAdLoadSucceed {
+      delegate.onSplashAdLoaded(BigoSplashAd())
+    } else {
+      delegate.onSplashAdLoadError?(
+        BigoAdError(errorCode: 12345, subErrorCode: 67890, errorMsg: "Ad failed to load."))
+    }
+  }
+
+  func loadSplashAd(for slotId: String, delegate: any BigoSplashAdLoaderDelegate) {
+    lastLoadType = .waterfall
+    lastLoadSlotId = slotId
     if shouldAdLoadSucceed {
       delegate.onSplashAdLoaded(BigoSplashAd())
     } else {

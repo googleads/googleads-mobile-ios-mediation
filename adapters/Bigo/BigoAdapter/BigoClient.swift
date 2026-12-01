@@ -83,6 +83,9 @@ protocol BigoClient: NSObject {
   func loadRTBSplashAd(
     for slotId: String, bidPayLoad: String, watermark: Data, delegate: BigoSplashAdLoaderDelegate)
 
+  /// Loads a waterfall app splash ad from BigoADS.
+  func loadSplashAd(for slotId: String, delegate: BigoSplashAdLoaderDelegate)
+
   /// Presents the Bigo splash ad.
   func presentSplashAd(
     _ ad: BigoSplashAd, viewController: UIViewController,
@@ -220,6 +223,13 @@ final class BigoClientImpl: NSObject, BigoClient {
     let request = BigoSplashAdRequest(slotId: slotId)
     request.setServerBidPayload(bidPayLoad)
     request.encodedImageData = watermark
+    splashAdLoader = BigoSplashAdLoader(splashAdLoaderDelegate: delegate)
+    splashAdLoader?.ext = Self.extString
+    splashAdLoader?.loadAd(request)
+  }
+
+  func loadSplashAd(for slotId: String, delegate: any BigoSplashAdLoaderDelegate) {
+    let request = BigoSplashAdRequest(slotId: slotId)
     splashAdLoader = BigoSplashAdLoader(splashAdLoaderDelegate: delegate)
     splashAdLoader?.ext = Self.extString
     splashAdLoader?.loadAd(request)
