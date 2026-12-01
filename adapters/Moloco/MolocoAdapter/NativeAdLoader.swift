@@ -32,6 +32,8 @@ final class NativeAdLoader: NSObject {
 
   private var nativeAd: MolocoNativeAd?
 
+  private var cachedMediaView: UIView?
+
   init(
     adConfiguration: MediationNativeAdConfiguration,
     loadCompletionHandler: @escaping GADMediationNativeLoadCompletionHandler,
@@ -140,17 +142,19 @@ extension NativeAdLoader: MediationNativeAd {
   }
 
   var images: [NativeAdImage]? {
-    guard let mainImage = self.nativeAd?.assets?.mainImage else {
-      return nil
-    }
-    return [NativeAdImage(image: mainImage)]
+    return nil
   }
 
   var mediaView: UIView? {
+    if let cachedMediaView {
+      return cachedMediaView
+    }
     guard let assets = self.nativeAd?.assets else {
       return nil
     }
-    return assets.videoView ?? UIImageView(image: assets.mainImage)
+    let view = assets.videoView ?? assets.mediaView
+    cachedMediaView = view
+    return view
   }
 
   var body: String? {
@@ -189,7 +193,9 @@ extension NativeAdLoader: MediationNativeAd {
   }
 
   var hasVideoContent: Bool {
-    return (self.nativeAd?.assets?.videoView != nil)
+    // Always return true because the Google Mobile Ads SDK only requests `mediaView` when
+    // `hasVideoContent` is true; otherwise it falls back to `images`, which is nil.
+    return true
   }
 
   func handlesUserClicks() -> Bool {

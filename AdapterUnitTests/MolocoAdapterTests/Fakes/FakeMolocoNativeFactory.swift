@@ -25,6 +25,8 @@ final class FakeMolocoNativeFactory {
 
   let showError: Error?
 
+  let nativeAssets: MolocoNativeAdAssests
+
   /// Var to capture the ad unit ID that was used to create the Moloco  ad object.
   /// Used for assertion. It is initlialized to a value that is never asserted for.
   var adUnitIDUsedToCreateMolocoAd: String = ""
@@ -34,11 +36,13 @@ final class FakeMolocoNativeFactory {
   /// The parameters passed here are used to create FakeMolocoNative. See FakeMolocoNative for
   /// how these parameters are used.
   init(
-    loadError: Error?, isReadyToBeShown: Bool = true, showError: Error? = nil
+    loadError: Error?, isReadyToBeShown: Bool = true, showError: Error? = nil,
+    nativeAssets: MolocoNativeAdAssests = FakeMolocoNativeAdAssests()
   ) {
     self.loadError = loadError
     self.isReadyToBeShown = isReadyToBeShown
     self.showError = showError
+    self.nativeAssets = nativeAssets
   }
 
 }
@@ -54,7 +58,7 @@ extension FakeMolocoNativeFactory: MolocoNativeFactory {
     adUnitIDUsedToCreateMolocoAd = adUnit
     fakeMolocoNative = FakeMolocoNativeAd(
       nativeDelegate: delegate, loadError: loadError, isReadyToBeShown: isReadyToBeShown,
-      showError: showError)
+      showError: showError, assetsToLoad: nativeAssets)
     return fakeMolocoNative
   }
 

@@ -11,8 +11,10 @@ final class MolocoNativeAdTest: XCTestCase {
   /// A bid response received by the adapter to load the ad.
   static let testBidResponse = "bid_response"
 
-  func loadNativeAd() -> AUTKMediationNativeAdEventDelegate {
-    let molocoNativeFactory = FakeMolocoNativeFactory(loadError: nil)
+  func loadNativeAd(
+    nativeAssets: FakeMolocoNativeAdAssests = FakeMolocoNativeAdAssests()
+  ) -> AUTKMediationNativeAdEventDelegate {
+    let molocoNativeFactory = FakeMolocoNativeFactory(loadError: nil, nativeAssets: nativeAssets)
     let adapter = MolocoMediationAdapter(molocoNativeFactory: molocoNativeFactory)
     let mediationAdConfig = AUTKMediationNativeAdConfiguration()
     let credentials = AUTKMediationCredentials()
@@ -114,10 +116,37 @@ final class MolocoNativeAdTest: XCTestCase {
     XCTAssertTrue(nativeAd?.icon is NativeAdImage)
   }
 
-  func testMediaView() {
+  func testImagesIsNil() {
     let eventDelegate = loadNativeAd()
     let nativeAd = eventDelegate.nativeAd
-    XCTAssertTrue(nativeAd?.mediaView is UIView)
+    XCTAssertNil(nativeAd?.images ?? nil)
+  }
+
+  func testMediaView() throws {
+    let expectedVideoView = UIView()
+    let fallbackMediaView = UIView()
+    let assets = FakeMolocoNativeAdAssests(
+      videoView: expectedVideoView, mediaView: fallbackMediaView)
+    let eventDelegate = loadNativeAd(nativeAssets: assets)
+    let nativeAd = try XCTUnwrap(eventDelegate.nativeAd)
+    let firstMediaView = try XCTUnwrap(nativeAd.mediaView ?? nil)
+    let secondMediaView = try XCTUnwrap(nativeAd.mediaView ?? nil)
+    XCTAssertTrue(firstMediaView === expectedVideoView)
+    XCTAssertTrue(secondMediaView === expectedVideoView)
+    XCTAssertTrue(nativeAd.hasVideoContent ?? false)
+  }
+
+  func testMediaViewFallsBackToAssetsMediaViewWhenVideoViewIsNil() throws {
+    let expectedMediaView = UIView()
+    let assets = FakeMolocoNativeAdAssests(videoView: nil, mediaView: expectedMediaView)
+    let eventDelegate = loadNativeAd(nativeAssets: assets)
+    let nativeAd = try XCTUnwrap(eventDelegate.nativeAd)
+    XCTAssertNil(nativeAd.images ?? nil)
+    let firstMediaView = try XCTUnwrap(nativeAd.mediaView ?? nil)
+    let secondMediaView = try XCTUnwrap(nativeAd.mediaView ?? nil)
+    XCTAssertTrue(firstMediaView === expectedMediaView)
+    XCTAssertTrue(secondMediaView === expectedMediaView)
+    XCTAssertTrue(nativeAd.hasVideoContent ?? false)
   }
 
   func testHeadline() {

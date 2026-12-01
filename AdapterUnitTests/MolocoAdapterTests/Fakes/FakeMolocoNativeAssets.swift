@@ -23,10 +23,6 @@ final class FakeMolocoNativeAdAssests: MolocoNativeAdAssests {
     return UIImage()
   }
 
-  var mainImage: UIImage? {
-    return UIImage()
-  }
-
   var title: String = FakeAssetValues.title
 
   var description: String = FakeAssetValues.description
@@ -37,8 +33,13 @@ final class FakeMolocoNativeAdAssests: MolocoNativeAdAssests {
 
   var rating: Double = FakeAssetValues.rating
 
-  var videoView: UIView? {
-    UIView()
+  var videoView: UIView?
+
+  var mediaView: UIView?
+
+  init(videoView: UIView? = UIView(), mediaView: UIView? = UIView()) {
+    self.videoView = videoView
+    self.mediaView = mediaView
   }
 }
 

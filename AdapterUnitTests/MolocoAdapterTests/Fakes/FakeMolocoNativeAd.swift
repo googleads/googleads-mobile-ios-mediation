@@ -33,17 +33,20 @@ final class FakeMolocoNativeAd: NSObject {
   var nativeDelegate: (any MolocoSDK.MolocoNativeAdDelegate)?
   var isReady: Bool
   var nativeAssets: MolocoNativeAdAssests?
+  private let assetsToLoad: MolocoNativeAdAssests
 
   /// If loadError is nil, this fake mimics load success. If loadError is not nil, this fake mimics
   /// load failure.
   init(
     nativeDelegate: any MolocoSDK.MolocoNativeAdDelegate, loadError: Error?,
-    isReadyToBeShown: Bool = true, showError: Error?
+    isReadyToBeShown: Bool = true, showError: Error?,
+    assetsToLoad: MolocoNativeAdAssests = FakeMolocoNativeAdAssests()
   ) {
     self.nativeDelegate = nativeDelegate
     self.isReady = isReadyToBeShown
     self.loadError = loadError
     self.showError = showError
+    self.assetsToLoad = assetsToLoad
   }
 
   required init?(coder: NSCoder) {
@@ -91,7 +94,7 @@ extension FakeMolocoNativeAd: MolocoSDK.MolocoNativeAd {
   func load(bidResponse: String) {
     bidResponseUsedToLoadMolocoAd = bidResponse
     guard let loadError else {
-      self.nativeAssets = FakeMolocoNativeAdAssests()
+      self.nativeAssets = assetsToLoad
       nativeDelegate?.didLoad(ad: self)
       return
     }

@@ -1371,7 +1371,7 @@
 			repositoryURL = "https://github.com/moloco/moloco-sdk-ios-spm.git";
 			requirement = {
 				kind = exactVersion;
-				version = 4.12.0;
+				version = 4.13.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

@@ -13453,7 +13453,7 @@
 			repositoryURL = "https://github.com/moloco/moloco-sdk-ios-spm.git";
 			requirement = {
 				kind = exactVersion;
-				version = 4.12.0;
+				version = 4.13.0;
 			};
 		};
 		70E0D7782C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
