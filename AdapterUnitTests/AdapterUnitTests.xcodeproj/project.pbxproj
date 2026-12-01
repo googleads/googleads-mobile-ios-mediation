@@ -13509,7 +13509,7 @@
 			repositoryURL = "https://github.com/DigitalTurbine/DTExchangeSDK-iOS-SPM.git";
 			requirement = {
 				kind = exactVersion;
-				version = 8.5.2;
+				version = 8.5.3;
 			};
 		};
 		70E0D7D02C47A8AF00241981 /* XCRemoteSwiftPackageReference "AppLovin-MAX-Swift-Package" */ = {

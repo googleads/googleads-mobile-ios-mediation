@@ -278,8 +278,8 @@
 }
 
 - (void)didUntrackView:(nullable UIView *)view {
-  // The ad is no longer rendered in the view (for example, a reused native ad view now shows another
-  // ad): stop handling its clicks, privacy icon and impression there.
+  // The ad is no longer rendered in the view (for example, a reused native ad view now shows
+  // another ad): stop handling its clicks, privacy icon and impression there.
   [_nativeAdAssets unregisterViews];
 }
 
