@@ -58,7 +58,7 @@
 		ADFA84B72C17704300A501AB /* Script_Framework.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = Script_Framework.sh; sourceTree = "<group>"; };
 		ADFA84B82C17704300A501AB /* Script_Validate.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = Script_Validate.sh; sourceTree = "<group>"; };
 		ADFA84BC2C17704300A501AB /* CHANGELOG.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
-		ADFA84D42C17738E00A501AB /* CommonAdapterFramework.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CommonAdapterFramework.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		ADFA84D42C17738E00A501AB /* CommonAdapter.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CommonAdapter.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,7 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				ADFA849D2C176E2200A501AB /* libCommonAdapter.a */,
-				ADFA84D42C17738E00A501AB /* CommonAdapterFramework.framework */,
+				ADFA84D42C17738E00A501AB /* CommonAdapter.framework */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -148,9 +148,9 @@
 			productReference = ADFA849D2C176E2200A501AB /* libCommonAdapter.a */;
 			productType = "com.apple.product-type.library.static";
 		};
-		ADFA84D32C17738E00A501AB /* CommonAdapterFramework */ = {
+		ADFA84D32C17738E00A501AB /* CommonAdapter */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = ADFA84D82C17738E00A501AB /* Build configuration list for PBXNativeTarget "CommonAdapterFramework" */;
+			buildConfigurationList = ADFA84D82C17738E00A501AB /* Build configuration list for PBXNativeTarget "CommonAdapter" */;
 			buildPhases = (
 				ADFA84D02C17738E00A501AB /* Sources */,
 				ADFA84D12C17738E00A501AB /* Frameworks */,
@@ -160,9 +160,9 @@
 			);
 			dependencies = (
 			);
-			name = CommonAdapterFramework;
+			name = CommonAdapter;
 			productName = CommonAdapter;
-			productReference = ADFA84D42C17738E00A501AB /* CommonAdapterFramework.framework */;
+			productReference = ADFA84D42C17738E00A501AB /* CommonAdapter.framework */;
 			productType = "com.apple.product-type.framework";
 		};
 /* End PBXNativeTarget section */
@@ -202,7 +202,7 @@
 				ADFA849C2C176E2200A501AB /* Adapter */,
 				ADFA84C52C17710C00A501AB /* Framework */,
 				ADFA84CA2C17722500A501AB /* ValidateSourceCode */,
-				ADFA84D32C17738E00A501AB /* CommonAdapterFramework */,
+				ADFA84D32C17738E00A501AB /* CommonAdapter */,
 			);
 		};
 /* End PBXProject section */
@@ -549,6 +549,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_PREFIX = "";
 				FRAMEWORK_NAME = "$(AD_NETWORK_NAME)Adapter";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -652,6 +653,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_PREFIX = "";
 				FRAMEWORK_NAME = "$(AD_NETWORK_NAME)Adapter";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -739,7 +741,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		ADFA84D82C17738E00A501AB /* Build configuration list for PBXNativeTarget "CommonAdapterFramework" */ = {
+		ADFA84D82C17738E00A501AB /* Build configuration list for PBXNativeTarget "CommonAdapter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				ADFA84D92C17738E00A501AB /* Debug */,
