@@ -1,6 +1,6 @@
 ## DT Exchange iOS Mediation Adapter Changelog
 
-#### Next Version
+#### Version 8.5.3.0 (In progress)
 - Updated the DT Exchange iOS SDK Swift Package Manager repository URL to `https://github.com/DigitalTurbine/DTExchangeSDK-iOS-SPM.git`.
 
 #### [Version 8.5.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.2.0.zip)
