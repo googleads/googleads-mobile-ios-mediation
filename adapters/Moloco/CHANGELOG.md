@@ -1,7 +1,15 @@
 ## Moloco iOS Mediation Adapter Changelog
 
-#### Version 4.13.0.0 (In progress)
-- Updated native ads to render via `mediaView` for compatibility with Moloco SDK version 4.13.0 (`images` now returns `nil`, and `mediaContent.hasVideoContent` always returns `true`, including for non-video native ads).
+#### [Version 4.13.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/moloco/MolocoAdapter-4.13.0.0.zip)
+- Verified compatibility with Moloco SDK version 4.13.0.
+- Updated native ads to render using `mediaView` for compatibility with Moloco
+  SDK version 4.13.0.
+  - `images` now returns `nil`.
+  - `mediaContent.hasVideoContent` always returns `true`, including for non-video native ads.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.13.0.
+- Moloco SDK version 4.13.0.
 
 #### [Version 4.12.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/moloco/MolocoAdapter-4.12.0.0.zip)
 - Verified compatibility with Moloco SDK version 4.12.0.
