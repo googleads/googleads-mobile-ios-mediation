@@ -1,7 +1,13 @@
 ## DT Exchange iOS Mediation Adapter Changelog
 
-#### Version 8.5.3.0 (In progress)
-- Updated the DT Exchange iOS SDK Swift Package Manager repository URL to `https://github.com/DigitalTurbine/DTExchangeSDK-iOS-SPM.git`.
+#### [Version 8.5.3.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.3.0.zip)
+- Verified compatibility with DT Exchange SDK version 8.5.3.
+- Updated the DT Exchange iOS SDK Swift Package Manager repository URL to
+  `https://github.com/DigitalTurbine/DTExchangeSDK-iOS-SPM.git`.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.13.0.
+- DT Exchange SDK version 8.5.3.
 
 #### [Version 8.5.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.2.0.zip)
 - Verified compatibility with DT Exchange SDK version 8.5.2.
