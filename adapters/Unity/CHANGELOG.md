@@ -2,6 +2,12 @@
 
 #### Next Version
 - Maps `ageRestrictedTreatment` to Unity Ads SDK privacy settings.
+- Updated the adapter to report the Unity Ads SDK's initialization error code
+  in the "com.google.mediation.unitySDK" error domain when the Unity Ads SDK
+  fails to initialize instead of reporting the adapter-defined error code 110
+  in the adapter-defined error domain "com.google.mediation.unity".
+- Deprecated `GADMAdapterUnityErrorAdInitializationFailure`. It will be removed
+  in a future adapter release.
 
 #### [Version 4.22.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/unity/UnityAdapter-4.22.0.0.zip)
 - Verified compatibility with Unity Ads SDK 4.22.0.

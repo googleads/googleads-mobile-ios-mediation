@@ -45,6 +45,11 @@ NSError *_Nonnull GADMAdapterUnitySDKErrorWithUnityAdsShowErrorAndMessage(
 NSError *_Nonnull GADMAdapterUnitySDKErrorWithUnityAdsLoadErrorAndMessage(
     UnityAdsLoadError loadError, NSString *_Nonnull message);
 
+/// Returns an NSError with Unity Ads SDK initialization error |initializationError| and with
+/// NSLocalizedDescriptionKey and NSLocalizedFailureReasonErrorKey values set to |message|.
+NSError *_Nonnull GADMAdapterUnitySDKErrorWithUnityAdsInitializationErrorAndMessage(
+    UnityAdsInitializationError initializationError, NSString *_Nonnull message);
+
 /// Checks whether the user provided consent to a Google Ad Tech Provider (ATP) in Google’s
 /// Additional Consent technical specification. For more details, see [Google’s Additional Consent
 /// technical specification](https://support.google.com/admob/answer/9681920).

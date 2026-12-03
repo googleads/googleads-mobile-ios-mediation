@@ -43,7 +43,9 @@ typedef NS_ENUM(NSInteger, GADMAdapterUnityErrorCode) {
   /// Banner size mismatch.
   GADMAdapterUnityErrorSizeMismatch = 109,
   /// UnityAds returned an initialization error
-  GADMAdapterUnityErrorAdInitializationFailure = 110,
+  GADMAdapterUnityErrorAdInitializationFailure __deprecated_msg(
+      "This error code is no longer used. Initialization failures now report the Unity Ads "
+      "SDK's error code in the GADMAdapterUnitySDKErrorDomain error domain.") = 110,
   /// Unsupported ad format.
   GADMAdapterUnityErrorAdUnsupportedAdFormat = 111,
   /// UnityAds returned a null or empty bidding token.

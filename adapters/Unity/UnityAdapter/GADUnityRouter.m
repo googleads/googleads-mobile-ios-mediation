@@ -94,9 +94,9 @@ typedef void (^InitCompletionHandler)(NSError *);
     };
     initDelegate.initializationFailedBlock =
         ^(UnityAdsInitializationError error, NSString *message) {
-          NSError *adapterError = GADMAdapterUnityErrorWithCodeAndDescription(
-              GADMAdapterUnityErrorAdInitializationFailure, message);
-          [[GADUnityRouter sharedRouter] callCompletionBlocks:adapterError];
+          NSError *initializationError =
+              GADMAdapterUnitySDKErrorWithUnityAdsInitializationErrorAndMessage(error, message);
+          [[GADUnityRouter sharedRouter] callCompletionBlocks:initializationError];
         };
     [UnityAds initialize:gameId
                       testMode:GADMediationAdapterUnity.testMode

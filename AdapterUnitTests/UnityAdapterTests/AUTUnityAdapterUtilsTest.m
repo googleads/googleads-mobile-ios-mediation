@@ -273,6 +273,14 @@
   XCTAssertEqualObjects(error.localizedDescription, @"No fill");
 }
 
+- (void)testSDKErrorWithUnityAdsInitializationErrorAndMessage {
+  NSError *error = GADMAdapterUnitySDKErrorWithUnityAdsInitializationErrorAndMessage(
+      kUnityInitializationErrorInvalidArgument, @"Invalid argument");
+  XCTAssertEqualObjects(error.domain, GADMAdapterUnitySDKErrorDomain);
+  XCTAssertEqual(error.code, kUnityInitializationErrorInvalidArgument);
+  XCTAssertEqualObjects(error.localizedDescription, @"Invalid argument");
+}
+
 - (void)testRouterSharedRouter {
   GADUnityRouter *router1 = [GADUnityRouter sharedRouter];
   GADUnityRouter *router2 = [GADUnityRouter sharedRouter];

@@ -67,6 +67,16 @@ NSError *_Nonnull GADMAdapterUnitySDKErrorWithUnityAdsLoadErrorAndMessage(
   return error;
 }
 
+NSError *_Nonnull GADMAdapterUnitySDKErrorWithUnityAdsInitializationErrorAndMessage(
+    UnityAdsInitializationError initializationError, NSString *_Nonnull message) {
+  NSDictionary *userInfo =
+      @{NSLocalizedDescriptionKey : message, NSLocalizedFailureReasonErrorKey : message};
+  NSError *error = [NSError errorWithDomain:GADMAdapterUnitySDKErrorDomain
+                                       code:initializationError
+                                   userInfo:userInfo];
+  return error;
+}
+
 GADMAdapterUnityConsentResult GADMAdapterUnityHasACConsent(NSInteger vendorId) {
   NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
 

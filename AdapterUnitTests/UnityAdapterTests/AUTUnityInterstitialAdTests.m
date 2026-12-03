@@ -138,8 +138,8 @@
 
 - (void)testLoadInterstitialAdInitializationFailure {
   id routerMock = OCMPartialMock([GADUnityRouter sharedRouter]);
-  NSError *expectedError = GADMAdapterUnityErrorWithCodeAndDescription(
-      GADMAdapterUnityErrorAdInitializationFailure, @"Unity Ads failed to initialize.");
+  NSError *expectedError = GADMAdapterUnitySDKErrorWithUnityAdsInitializationErrorAndMessage(
+      kUnityInitializationErrorInternalError, @"Unity Ads failed to initialize.");
   OCMStub([routerMock sdkInitializeWithGameId:AUTUnityGameID withCompletionHandler:OCMOCK_ANY])
       .andDo(^(NSInvocation *invocation) {
         __unsafe_unretained void (^completionHandler)(NSError *_Nullable);
