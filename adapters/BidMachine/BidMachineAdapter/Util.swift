@@ -72,22 +72,28 @@ final class Util {
   /// reporting, so it is forwarded whenever the publisher configured one, but its absence is not
   /// an error and must not fail the ad load.
   ///
-  /// - Returns: A placement ID from the configuration, or nil if the configuration contains none.
+  /// - Returns: A placement ID from the configuration, or nil if the configuration contains none
+  /// or an empty one.
   static func placementId(from config: MediationAdConfiguration) -> String? {
-    return config.credentials.settings[MediationConfigurationSettingKey.placementId.rawValue]
-      as? String
+    guard
+      let placementId = config.credentials.settings[
+        MediationConfigurationSettingKey.placementId.rawValue] as? String,
+      !placementId.isEmpty
+    else { return nil }
+    return placementId
   }
 
-  /// Retrieves the placement IDs from the provided RTB parameters.
+  /// Retrieves the placement IDs from the provided credentials.
   ///
-  /// - Returns: The unique placement IDs of all the credentials, or an empty array if the
-  /// parameters contain none.
-  static func placementIds(from params: RTBRequestParameters) -> [String] {
+  /// - Returns: The unique non-empty placement IDs of the credentials, or an empty array if the
+  /// credentials contain none.
+  static func placementIds(from credentials: [MediationCredentials]) -> [String] {
     var placementIds = [String]()
-    for credential in params.configuration.credentials {
+    for credential in credentials {
       guard
         let placementId = credential.settings[MediationConfigurationSettingKey.placementId.rawValue]
           as? String,
+        !placementId.isEmpty,
         !placementIds.contains(placementId)
       else { continue }
       placementIds.append(placementId)

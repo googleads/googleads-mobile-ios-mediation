@@ -161,6 +161,25 @@ final class BidMachineWaterfallInterstitialAdTests {
     #expect(client.placementId == "test_placement_id")
   }
 
+  @Test("Waterfall interstitial ad load forwards no placement ID when the placement ID is empty")
+  func loadInterstitial_forwardsNoPlacementId_whenAdConfigurationContainsEmptyPlacementId() async {
+    BidMachineClientFactory.debugClient = client
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["placement_id": ""]
+    let adConfig = AUTKMediationInterstitialAdConfiguration()
+    adConfig.credentials = credentials
+    let adapter = BidMachineAdapter()
+
+    AUTKWaitAndAssertLoadInterstitialAd(adapter, adConfig)
+    // The adapter dispatches the load in a main actor task. Yield until the client receives the
+    // load: it records the placement ID and then the delegate.
+    for _ in 0..<100 where client.interstitialDelegate == nil {
+      await Task.yield()
+    }
+    #expect(client.interstitialDelegate != nil)
+    #expect(client.placementId == nil)
+  }
+
   @Test("Waterfall interstitial ad load fails for failing to create a request config")
   func loadnterstiital_fails_whenBidMachineFailsToCreateRequestConfig() async {
     client.shouldBidMachineSucceedCreatingRequestConfig = false

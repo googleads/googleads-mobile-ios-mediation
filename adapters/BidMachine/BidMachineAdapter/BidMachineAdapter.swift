@@ -102,7 +102,21 @@ final class BidMachineAdapter: NSObject, RTBAdapter {
     completionHandler: @escaping GADRTBSignalCompletionHandler
   ) {
     Task {
-      let placementIds = Util.placementIds(from: params)
+      let credentials = params.configuration.credentials.filter {
+        Self.supportedFormats.contains($0.format)
+      }
+      guard !credentials.isEmpty else {
+        let error = BidMachineAdapterError(
+          errorCode: .invalidRTBRequestParameters,
+          description:
+            "Failed to collect signals because the configuration contains no supported ad format."
+        )
+        Task { @MainActor in
+          completionHandler(nil, error.toNSError())
+        }
+        return
+      }
+      let placementIds = Util.placementIds(from: credentials)
       BidMachineClientFactory.createClient().collectSignals(placementIds: placementIds) {
         signals, error in
         Task { @MainActor in
