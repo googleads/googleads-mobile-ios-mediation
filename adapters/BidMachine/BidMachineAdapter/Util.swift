@@ -72,44 +72,33 @@ final class Util {
   /// reporting, so it is forwarded whenever the publisher configured one, but its absence is not
   /// an error and must not fail the ad load.
   ///
-  /// - Returns: A placement ID from the configuration, or nil if the configuration contains none.
+  /// - Returns: A placement ID from the configuration, or nil if the configuration contains none
+  /// or an empty one.
   static func placementId(from config: MediationAdConfiguration) -> String? {
-    return config.credentials.settings[MediationConfigurationSettingKey.placementId.rawValue]
-      as? String
+    guard
+      let placementId = config.credentials.settings[
+        MediationConfigurationSettingKey.placementId.rawValue] as? String,
+      !placementId.isEmpty
+    else { return nil }
+    return placementId
   }
 
-  /// Retrieves a placement ID from the provided RTB parameters.
+  /// Retrieves the placement IDs from the provided credentials.
   ///
-  /// Uses the first credential found. The ad unit may have multiple mediation groups, each with a
-  /// different BidMachine placement ID, and the actual mediation group is resolved only after
-  /// signal collection is completed. So the credentials may contain multiple different placement
-  /// IDs at this point.
-  ///
-  // TODO: Update the API to take a list of placement IDs during signal collection once the
-  // BidMachine SDK supports it.
-  /// - Returns: A placement ID from the parameters, or nil if the parameters contain none.
-  static func placementId(from params: RTBRequestParameters) -> String? {
-    return params.configuration.credentials.first?.settings[
-      MediationConfigurationSettingKey.placementId.rawValue] as? String
-  }
-
-  /// Retrieves an ad format from the provided RTB parameters.
-  ///
-  /// - Throws: BidMachineAdapterError.invalidRTBRequestParameters if the parameters contain no ad format.
-  /// - Returns: An ad format from the configuration.
-  static func adFormat(
-    from params: RTBRequestParameters
-  ) throws(BidMachineAdapterError) -> AdFormat {
-    // Returns the first ad format found because the other crendentials should
-    // have the same ad format.
-    guard let adFormat = params.configuration.credentials.first?.format else {
-      throw BidMachineAdapterError(
-        errorCode: .invalidRTBRequestParameters,
-        description:
-          "Failed to collect signals because the configuration is missing the crendentials.")
+  /// - Returns: The unique non-empty placement IDs of the credentials, or an empty array if the
+  /// credentials contain none.
+  static func placementIds(from credentials: [MediationCredentials]) -> [String] {
+    var placementIds = [String]()
+    for credential in credentials {
+      guard
+        let placementId = credential.settings[MediationConfigurationSettingKey.placementId.rawValue]
+          as? String,
+        !placementId.isEmpty,
+        !placementIds.contains(placementId)
+      else { continue }
+      placementIds.append(placementId)
     }
-
-    return adFormat
+    return placementIds
   }
 
   /// Retrieves the root view controller of the current key window. If it is not available, returns

@@ -482,7 +482,7 @@ final class BidMachineAdapterSignalsCollectionTests {
       }
       signalsCollectionCompleted()
     }
-    #expect(client.placementId == "test_placement_id")
+    #expect(client.placementIds == ["test_placement_id"])
   }
 
   @Test(
@@ -508,11 +508,13 @@ final class BidMachineAdapterSignalsCollectionTests {
       }
       signalsCollectionCompleted()
     }
-    #expect(client.placementId == nil)
+    #expect(client.placementIds == [])
   }
 
   @Test("The adapter fails to collect signals for an app open ad request.")
   func signalCollection_fails_whenRequestFormatIsAppOpen() async {
+    let client = FakeBidMachineClient()
+    BidMachineClientFactory.debugClient = client
     let credentials = AUTKMediationCredentials()
     credentials.format = .appOpen
     let configurations = AUTKRTBMediationSignalsConfiguration()
@@ -531,6 +533,86 @@ final class BidMachineAdapterSignalsCollectionTests {
       }
       signalsCollectionCompleted()
     }
+    #expect(client.placementIds == nil)
+  }
+
+  @Test("The adapter fails to collect signals when the request parameters contain no credentials.")
+  func signalCollection_fails_whenRequestParametersContainNoCredentials() async {
+    let client = FakeBidMachineClient()
+    BidMachineClientFactory.debugClient = client
+    let configurations = AUTKRTBMediationSignalsConfiguration()
+    configurations.credentials = []
+    let requestParams = AUTKRTBRequestParameters()
+    requestParams.configuration = configurations
+
+    let adapter = BidMachineAdapter()
+    await confirmation("wait for the adapter collect signals") { signalsCollectionCompleted in
+      await withCheckedContinuation { continuation in
+        adapter.collectSignals(for: requestParams) { signals, error in
+          #expect(error != nil)
+          #expect(signals == nil)
+          continuation.resume()
+        }
+      }
+      signalsCollectionCompleted()
+    }
+    #expect(client.placementIds == nil)
+  }
+
+  @Test(
+    "The adapter forwards only the placement IDs of the supported formats when collecting signals.")
+  func signalCollection_forwardsSupportedFormatPlacementIdsOnly_whenRequestContainsAppOpen() async {
+    let client = FakeBidMachineClient()
+    BidMachineClientFactory.debugClient = client
+    let appOpenCredentials = AUTKMediationCredentials()
+    appOpenCredentials.format = .appOpen
+    appOpenCredentials.settings = ["placement_id": "unsupported_placement_id"]
+    let interstitialCredentials = AUTKMediationCredentials()
+    interstitialCredentials.format = .interstitial
+    interstitialCredentials.settings = ["placement_id": "test_placement_id"]
+    let configurations = AUTKRTBMediationSignalsConfiguration()
+    configurations.credentials = [appOpenCredentials, interstitialCredentials]
+    let requestParams = AUTKRTBRequestParameters()
+    requestParams.configuration = configurations
+
+    let adapter = BidMachineAdapter()
+    await confirmation("wait for the adapter collect signals") { signalsCollectionCompleted in
+      await withCheckedContinuation { continuation in
+        adapter.collectSignals(for: requestParams) { signals, error in
+          #expect(error == nil)
+          #expect(signals != nil)
+          continuation.resume()
+        }
+      }
+      signalsCollectionCompleted()
+    }
+    #expect(client.placementIds == ["test_placement_id"])
+  }
+
+  @Test("The adapter ignores an empty placement ID when collecting signals.")
+  func signalCollection_ignoresPlacementId_whenPlacementIdIsEmpty() async {
+    let client = FakeBidMachineClient()
+    BidMachineClientFactory.debugClient = client
+    let credentials = AUTKMediationCredentials()
+    credentials.format = .interstitial
+    credentials.settings = ["placement_id": ""]
+    let configurations = AUTKRTBMediationSignalsConfiguration()
+    configurations.credentials = [credentials]
+    let requestParams = AUTKRTBRequestParameters()
+    requestParams.configuration = configurations
+
+    let adapter = BidMachineAdapter()
+    await confirmation("wait for the adapter collect signals") { signalsCollectionCompleted in
+      await withCheckedContinuation { continuation in
+        adapter.collectSignals(for: requestParams) { signals, error in
+          #expect(error == nil)
+          #expect(signals != nil)
+          continuation.resume()
+        }
+      }
+      signalsCollectionCompleted()
+    }
+    #expect(client.placementIds == [])
   }
 
 }
