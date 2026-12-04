@@ -1,6 +1,11 @@
 ## InMobi iOS Mediation Adapter Changelog
 
-#### Version 11.6.0.0 (In progress)
+#### [Version 11.6.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/inmobi/InMobiAdapter-11.6.0.0.zip)
+- Verified compatibility with InMobi SDK 11.6.0.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.13.0.
+- InMobi SDK version 11.6.0.
 
 #### [Version 11.5.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/inmobi/InMobiAdapter-11.5.0.0.zip)
 - Verified compatibility with InMobi SDK 11.5.0.
