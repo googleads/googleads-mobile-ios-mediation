@@ -13560,7 +13560,7 @@
 			repositoryURL = "https://github.com/InMobi/InMobiSDK-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 11.5.0;
+				version = 11.6.0;
 			};
 		};
 		70E0D8102C47A8AF00241981 /* XCRemoteSwiftPackageReference "Unity-Mediation-iAds-Swift-Package" */ = {
