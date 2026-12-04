@@ -1290,7 +1290,7 @@
 			repositoryURL = "https://github.com/Mintegral-official/MintegralAdSDK-Swift-Package.git";
 			requirement = {
 				kind = exactVersion;
-				version = 8.1.9;
+				version = 8.2.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
