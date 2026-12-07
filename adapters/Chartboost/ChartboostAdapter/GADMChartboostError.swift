@@ -25,7 +25,7 @@ public final class GADMChartboostError: NSObject {
   @objc
   public static func error(forCacheError error: CacheError) -> NSError {
     let suffix =
-      if let code = CacheErrorCode(rawValue: error.code) {
+      if let code: CacheErrorCode = resolveErrorCode(from: error.code) {
         switch code {
         case .internalError:
           "CHBCacheErrorCodeInternalError"
@@ -59,7 +59,7 @@ public final class GADMChartboostError: NSObject {
   @objc
   public static func error(forShowError error: ShowError) -> NSError {
     let suffix =
-      if let code = ShowErrorCode(rawValue: error.code) {
+      if let code: ShowErrorCode = resolveErrorCode(from: error.code) {
         switch code {
         case .internalError:
           "CHBShowErrorCodeInternalError"
@@ -89,7 +89,7 @@ public final class GADMChartboostError: NSObject {
   @objc
   public static func error(forClickError error: ClickError) -> NSError {
     let suffix =
-      if let code = ClickErrorCode(rawValue: error.code) {
+      if let code: ClickErrorCode = resolveErrorCode(from: error.code) {
         switch code {
         case .uriInvalid:
           "CHBClickErrorCodeUriInvalid"
@@ -107,5 +107,12 @@ public final class GADMChartboostError: NSObject {
     let description = "Chartboost SDK returned a click error: \(suffix)"
     return GADMAdapterChartboostErrorWithCodeAndDescription(400 + error.code, description)
       as NSError
+  }
+
+  /// Resolves a Chartboost enum via `RawRepresentable` to avoid Xcode 16.2 lookup failures.
+  private static func resolveErrorCode<Code: RawRepresentable>(
+    from rawErrorCode: Int
+  ) -> Code? where Code.RawValue == Int {
+    return Code(rawValue: rawErrorCode)
   }
 }
