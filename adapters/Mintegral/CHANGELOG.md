@@ -1,6 +1,11 @@
 ## Mintegral iOS Mediation Adapter Changelog
 
-#### Version 8.2.0.0 (In progress)
+#### [Version 8.2.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/mintegral/MintegralAdapter-8.2.0.0.zip)
+- Verified compatibility with Mintegral SDK version 8.2.0.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.13.0.
+- Mintegral SDK version 8.2.0.
 
 #### [Version 8.1.9.0](https://dl.google.com/googleadmobadssdk/mediation/ios/mintegral/MintegralAdapter-8.1.9.0.zip)
 - Verified compatibility with Mintegral SDK version 8.1.9.
