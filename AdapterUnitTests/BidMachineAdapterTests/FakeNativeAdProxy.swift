@@ -20,18 +20,6 @@ import UIKit
 
 final class FakeNativeAdProxy: NSObject, NativeAdProxy {
 
-  var titleLabel: UILabel?
-
-  var callToActionLabel: UILabel?
-
-  var descriptionLabel: UILabel?
-
-  var iconView: UIImageView?
-
-  var mediaContainerView: UIView?
-
-  var adChoiceView: UIView?
-
   var headline: String?
 
   var images: [NativeAdImage]?
@@ -51,18 +39,4 @@ final class FakeNativeAdProxy: NSObject, NativeAdProxy {
   var advertiser: String?
 
   var extraAssets: [String: Any]?
-
-  var shouldDownloadSucceed = true
-
-  func downLoadImageAssets(
-    completionHandler: @escaping (GoogleBidMachineAdapter.BidMachineAdapterError?) -> Void
-  ) {
-    if shouldDownloadSucceed {
-      completionHandler(nil)
-    } else {
-      completionHandler(
-        BidMachineAdapterError(
-          errorCode: .failedToLoadNativeAdImageSource, description: "Test error"))
-    }
-  }
 }

@@ -1503,7 +1503,7 @@
 			repositoryURL = "https://github.com/bidmachine/BidMachine-SPM.git";
 			requirement = {
 				kind = exactVersion;
-				version = 3.8.2;
+				version = 4.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

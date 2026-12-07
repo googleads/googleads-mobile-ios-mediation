@@ -1,5 +1,10 @@
 ## BidMachine iOS Mediation Adapter Changelog
 
+#### Version 4.0.0.0 (In progress)
+- Updated the minimum iOS version to `15.0`.
+- Added support for adaptive banner sizes and native ad star rating and advertiser assets.
+- Added error code `109` (`bidMachineSDKNotInitialized`) and deprecated error codes `104`, `106`, `107`, and `108`.
+
 #### [Version 3.8.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/bidmachine/BidMachineAdapter-3.8.2.0.zip)
 - Verified compatibility with BidMachine SDK version 3.8.2.
 
