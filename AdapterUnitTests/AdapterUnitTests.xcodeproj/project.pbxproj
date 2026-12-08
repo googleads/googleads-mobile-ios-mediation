@@ -13594,7 +13594,7 @@
 			repositoryURL = "https://github.com/Vungle/VungleAdsSDK-SwiftPackageManager.git";
 			requirement = {
 				kind = exactVersion;
-				version = 7.8.0;
+				version = 7.8.1;
 			};
 		};
 		70E0D8302C47A8AF00241981 /* XCRemoteSwiftPackageReference "swift-package-manager-fivead" */ = {

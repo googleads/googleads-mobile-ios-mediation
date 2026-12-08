@@ -1,5 +1,7 @@
 ## Liftoff Monetize iOS Mediation Adapter Changelog
 
+#### Version 7.8.1.0 (In progress)
+
 #### [Version 7.8.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/liftoffmonetize/LiftoffMonetizeAdapter-7.8.0.0.zip)
 - Verified compatibility with Vungle SDK 7.8.0.
 - Added support to add the mediation partner name on Vungle ad requests.
