@@ -33,6 +33,15 @@ public final class AdapterError: Error {
     /// The request had age-restricted treatment, but the 3P SDK cannot receive age-restricted
     /// signals.
     case ageRestricted = 132
+
+    /// The running OS version is below the minimum supported by the adapter.
+    case unsupportedOSVersion = 133
+
+    /// The 3P SDK failed to initialize.
+    ///
+    /// This error code is reported with the common error domain if the 3P SDK doesn't report an
+    /// error code.
+    case sdkInitializationFailure = 134
   }
 
   /// The domain for error codes defined in the common library.
