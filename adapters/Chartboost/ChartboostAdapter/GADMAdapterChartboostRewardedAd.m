@@ -189,7 +189,6 @@
     return;
   }
 
-  [adEventDelegate willDismissFullScreenView];
   [adEventDelegate didDismissFullScreenView];
 }
 

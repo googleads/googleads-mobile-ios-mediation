@@ -2,6 +2,7 @@
 
 #### Next Version
 
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Updated the adapter to report the Chartboost SDK's error code and error domain
   when the Chartboost SDK fails to initialize instead of reporting the
   adapter-defined error code 102 and adapter-defined error domain

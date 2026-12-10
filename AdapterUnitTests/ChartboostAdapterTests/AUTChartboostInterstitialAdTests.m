@@ -186,7 +186,6 @@ typedef void (^AUTChartboostSetUpCompletionBlock)(CHBStartError *);
       [self loadAdWithLocation:@"ad_location"];
   [_interstitialDelegate didDismissAd:[[CHBDismissEvent alloc] init]];
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 

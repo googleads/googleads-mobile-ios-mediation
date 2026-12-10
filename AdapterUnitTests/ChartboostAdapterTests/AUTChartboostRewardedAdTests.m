@@ -179,7 +179,6 @@ typedef void (^AUTChartboostSetUpCompletionBlock)(CHBStartError *);
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 
   [_rewardedDelegate didDismissAd:[[CHBDismissEvent alloc] init]];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
