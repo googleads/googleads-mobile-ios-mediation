@@ -261,7 +261,7 @@
 }
 
 - (void)IAUnitControllerWillDismissFullscreen:(nullable IAUnitController *)unitController {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)IAUnitControllerDidDismissFullscreen:(nullable IAUnitController *)unitController {

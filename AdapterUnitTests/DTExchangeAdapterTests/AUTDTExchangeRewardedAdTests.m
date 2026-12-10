@@ -387,15 +387,6 @@ static NSString *const kDTExchangeSpotID = @"67890";
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 }
 
-- (void)testWillDismiss {
-  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
-
-  id<IAUnitDelegate> unitDelegate = (id<IAUnitDelegate>)eventDelegate.rewardedAd;
-  [unitDelegate IAUnitControllerWillDismissFullscreen:nil];
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-}
-
 - (void)testDidDismiss {
   AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
 

@@ -296,7 +296,7 @@
 }
 
 - (void)iaNativeAdWillDismissFullscreen:(IANativeAdSpot *)adSpot {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)iaNativeAdDidDismissFullscreen:(IANativeAdSpot *)adSpot {

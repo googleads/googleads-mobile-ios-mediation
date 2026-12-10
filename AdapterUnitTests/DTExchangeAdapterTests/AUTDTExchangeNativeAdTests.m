@@ -445,11 +445,6 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
   [nativeAdDelegate iaNativeAdWillPresentFullscreen:_IANativeAdSpotMock];
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 
-  // Fullscreen will dismiss
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
-  [nativeAdDelegate iaNativeAdWillDismissFullscreen:_IANativeAdSpotMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
   // Fullscreen did dismiss
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
   [nativeAdDelegate iaNativeAdDidDismissFullscreen:_IANativeAdSpotMock];
