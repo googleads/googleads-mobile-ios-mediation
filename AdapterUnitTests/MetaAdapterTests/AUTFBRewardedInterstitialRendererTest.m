@@ -190,7 +190,6 @@ AUTKMediationRewardedAdConfiguration
       _adapter, AUTGADMediationRewardedInterstitialAdConfiguration());
 
   XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 0);
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didRewardUserInvokeCount, 0);
   XCTAssertEqual(delegate.didStartVideoInvokeCount, 0);
@@ -206,7 +205,6 @@ AUTKMediationRewardedAdConfiguration
       rewardedVideoAdVideoComplete:(FBRewardedVideoAd *)_mockFBRewardedInterstitialVideoAdClass];
 
   XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didRewardUserInvokeCount, 1);
   XCTAssertEqual(delegate.didStartVideoInvokeCount, 1);

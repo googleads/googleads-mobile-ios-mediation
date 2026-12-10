@@ -165,7 +165,6 @@ AUTKMediationInterstitialAdConfiguration *_Nonnull AUTGADMediationInterstitialAd
   AUTKMediationInterstitialAdEventDelegate *delegate = AUTKWaitAndAssertLoadInterstitialAd(_adapter, AUTGADMediationInterstitialAdConfiguration());
 
   XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 0);
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 0);
 
   UIViewController *viewController = [[UIViewController alloc] init];
@@ -176,7 +175,6 @@ AUTKMediationInterstitialAdConfiguration *_Nonnull AUTGADMediationInterstitialAd
       interstitialAdDidClose:(FBInterstitialAd *)_mockFBInterstitialAdClass];
 
   XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
 
   OCMVerify(

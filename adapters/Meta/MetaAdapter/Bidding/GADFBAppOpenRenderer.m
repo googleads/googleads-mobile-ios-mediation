@@ -107,10 +107,7 @@
 }
 
 - (void)interstitialAdWillClose:(FBInterstitialAd *)interstitialAd {
-  id<GADMediationAppOpenAdEventDelegate> strongDelegate = _adEventDelegate;
-  if (strongDelegate) {
-    [strongDelegate willDismissFullScreenView];
-  }
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)interstitialAdDidClose:(FBInterstitialAd *)interstitialAd {

@@ -1,5 +1,8 @@
 ## Meta Audience Network iOS Mediation Adapter Changelog
 
+#### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### [Version 6.22.1.0](https://dl.google.com/googleadmobadssdk/mediation/ios/meta/MetaAdapter-6.22.1.0.zip)
 - Verified compatibility with Meta Audience Network SDK 6.22.1.
 - Updated to indicate that Meta Audience Network SDK can track native ad impressions.
