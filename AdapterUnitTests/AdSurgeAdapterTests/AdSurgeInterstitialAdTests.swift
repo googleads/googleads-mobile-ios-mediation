@@ -217,7 +217,6 @@ final class AdSurgeInterstitialAdTests {
       }
     }
     fakeClient.simulateInterstitialHide()
-    #expect(eventDelegate.willDismissFullScreenViewInvokeCount == 1)
     #expect(eventDelegate.didDismissFullScreenViewInvokeCount == 1)
   }
 
@@ -306,7 +305,6 @@ final class AdSurgeInterstitialAdTests {
     #expect(eventDelegate.willPresentFullScreenViewInvokeCount == 0)
     #expect(eventDelegate.didFailToPresentError == nil)
     #expect(eventDelegate.reportClickInvokeCount == 0)
-    #expect(eventDelegate.willDismissFullScreenViewInvokeCount == 0)
     #expect(eventDelegate.didDismissFullScreenViewInvokeCount == 0)
     #expect(eventDelegate.reportImpressionInvokeCount == 0)
   }

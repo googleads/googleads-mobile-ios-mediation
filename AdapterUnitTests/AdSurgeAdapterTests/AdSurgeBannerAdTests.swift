@@ -198,7 +198,6 @@ final class AdSurgeBannerAdTests {
       }
     }
     fakeClient.simulateBannerHide()
-    #expect(eventDelegate.willDismissFullScreenViewInvokeCount == 1)
     #expect(eventDelegate.didDismissFullScreenViewInvokeCount == 1)
   }
 
@@ -280,7 +279,6 @@ final class AdSurgeBannerAdTests {
     fakeClient.simulateBannerPayRevenue()
 
     #expect(eventDelegate.reportClickInvokeCount == 0)
-    #expect(eventDelegate.willDismissFullScreenViewInvokeCount == 0)
     #expect(eventDelegate.didDismissFullScreenViewInvokeCount == 0)
     #expect(eventDelegate.reportImpressionInvokeCount == 0)
   }
@@ -301,7 +299,6 @@ final class AdSurgeBannerAdTests {
     fakeClient.simulateBannerPayRevenue()
 
     #expect(eventDelegate.reportClickInvokeCount == 1)
-    #expect(eventDelegate.willDismissFullScreenViewInvokeCount == 1)
     #expect(eventDelegate.didDismissFullScreenViewInvokeCount == 1)
     #expect(eventDelegate.reportImpressionInvokeCount == 1)
   }

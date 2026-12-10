@@ -91,7 +91,6 @@ final class InterstitialAdLoader: NSObject, MediationInterstitialAd, FullScreenA
   }
 
   func didHide() {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 

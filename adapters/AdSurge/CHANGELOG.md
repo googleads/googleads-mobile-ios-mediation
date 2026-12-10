@@ -1,5 +1,8 @@
 ## AdSurge iOS Mediation Adapter Changelog
 
+#### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### [Version 2.0.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/adsurge/AdSurgeAdapter-2.0.2.0.zip)
 - Verified compatibility with AdSurge SDK version 2.0.2.
 

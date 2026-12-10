@@ -78,7 +78,6 @@ final class BannerAdLoader: NSObject, MediationBannerAd, BannerAdClientDelegate,
   }
 
   func didHide() {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 

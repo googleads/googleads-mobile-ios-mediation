@@ -91,7 +91,6 @@ final class RewardedAdLoader: NSObject, MediationRewardedAd, RewardedAdClientDel
   }
 
   func didHide() {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 
