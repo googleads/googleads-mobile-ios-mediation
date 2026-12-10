@@ -107,7 +107,6 @@
 }
 
 - (void)appOpenAdDidDismiss:(nonnull SampleAppOpenAd *)appOpenAd {
-  [_adEventDelegate willDismissFullScreenView];
   [_adEventDelegate didDismissFullScreenView];
 }
 

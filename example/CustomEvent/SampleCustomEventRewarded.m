@@ -82,7 +82,6 @@
 }
 
 - (void)rewardedAdDidDismiss:(nonnull SampleRewardedAd *)rewardedAd {
-  [_adEventDelegate willDismissFullScreenView];
   [_adEventDelegate didEndVideo];
   [_adEventDelegate didDismissFullScreenView];
 }

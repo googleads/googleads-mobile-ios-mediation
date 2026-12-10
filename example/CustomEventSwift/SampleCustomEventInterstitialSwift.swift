@@ -79,7 +79,7 @@ extension SampleCustomEventInterstitialSwift: SampleInterstitialAdDelegate {
   }
 
   func interstitialWillDismissScreen(_ interstitial: SampleInterstitial) {
-    delegate?.willDismissFullScreenView()
+    // Google Mobile Ads SDK doesn't have a matching event.
   }
 
   func interstitialDidDismissScreen(_ interstitial: SampleInterstitial) {

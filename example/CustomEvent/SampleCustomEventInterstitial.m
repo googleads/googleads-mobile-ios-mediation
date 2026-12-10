@@ -112,7 +112,7 @@
 }
 
 - (void)interstitialWillDismissScreen:(SampleInterstitial *)interstitial {
-  [_adEventDelegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)interstitialDidDismissScreen:(SampleInterstitial *)interstitial {
