@@ -133,7 +133,6 @@ extension NativeAdLoader: BidMachine.NativeAdDelegate {
   }
 
   func didDismissScreen(_ ad: BidMachine.NativeAd) {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 }

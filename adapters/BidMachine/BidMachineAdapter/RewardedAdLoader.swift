@@ -136,7 +136,6 @@ extension RewardedAdLoader: BidMachine.RewardedAdDelegate {
   }
 
   func didDismiss(_ ad: BidMachine.RewardedAd) {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 

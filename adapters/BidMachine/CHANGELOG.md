@@ -1,5 +1,8 @@
 ## BidMachine iOS Mediation Adapter Changelog
 
+#### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### Version 4.0.0.0 (In progress)
 - Updated the minimum iOS version to `15.0`.
 - Added support for adaptive banner sizes and native ad star rating and advertiser assets.

@@ -138,7 +138,6 @@ extension BannerAdLoader: BidMachine.BannerViewDelegate {
   }
 
   func didDismissScreen(_ ad: BidMachine.BannerView) {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 }

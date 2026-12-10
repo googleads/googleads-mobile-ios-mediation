@@ -138,7 +138,6 @@ extension InterstitialAdLoader: BidMachine.InterstitialAdDelegate {
   }
 
   func didDismiss(_ ad: BidMachine.InterstitialAd) {
-    eventDelegate?.willDismissFullScreenView()
     eventDelegate?.didDismissFullScreenView()
   }
 
