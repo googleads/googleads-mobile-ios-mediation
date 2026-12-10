@@ -65,7 +65,6 @@ public final class GADMAppLovinRTBInterstitialDelegate: NSObject, @preconcurrenc
   @objc public func ad(_ ad: ALAd, wasHiddenIn view: UIView) {
     GADMAdapterAppLovinUtils.log("Interstitial hidden")
     let strongDelegate = parentRenderer?.delegate
-    strongDelegate?.willDismissFullScreenView()
     strongDelegate?.didDismissFullScreenView()
   }
 

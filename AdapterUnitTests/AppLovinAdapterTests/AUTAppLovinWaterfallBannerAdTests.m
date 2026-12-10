@@ -405,14 +405,6 @@ static NSString *const kZoneId = @"1234567890123456";
   XCTAssertTrue(delegate.willPresentFullScreenViewInvokeCount == 1);
 }
 
-- (void)testWillDismissFullscreen {
-  AUTKMediationBannerAdEventDelegate *delegate = [self loadAdAndAssertLoadSuccess];
-
-  [_appLovinDelegate ad:_adMock willDismissFullscreenForAdView:_appLovinAdViewMock];
-
-  XCTAssertTrue(delegate.willDismissFullScreenViewInvokeCount == 1);
-}
-
 - (void)testDidDismissFullscreen {
   AUTKMediationBannerAdEventDelegate *delegate = [self loadAdAndAssertLoadSuccess];
 
@@ -425,6 +417,7 @@ static NSString *const kZoneId = @"1234567890123456";
   [self loadAdAndAssertLoadSuccess];
 
   [_appLovinDelegate ad:_adMock wasHiddenIn:_appLovinAdViewMock];
+  [_appLovinDelegate ad:_adMock willDismissFullscreenForAdView:_appLovinAdViewMock];
   [_appLovinDelegate ad:_adMock willLeaveApplicationForAdView:_appLovinAdViewMock];
 }
 

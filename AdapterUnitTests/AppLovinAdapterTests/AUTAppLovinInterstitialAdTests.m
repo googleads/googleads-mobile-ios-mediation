@@ -177,7 +177,6 @@
 - (void)testAdClosedEvents {
   AUTKMediationInterstitialAdEventDelegate *delegate = [self loadAd];
   [self->_adLoader ad:OCMOCK_ANY wasHiddenIn:OCMOCK_ANY];
-  XCTAssertTrue(delegate.willDismissFullScreenViewInvokeCount == 1);
   XCTAssertTrue(delegate.didDismissFullScreenViewInvokeCount == 1);
 }
 

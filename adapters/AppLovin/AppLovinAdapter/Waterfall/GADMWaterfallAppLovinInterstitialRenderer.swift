@@ -153,7 +153,6 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
     GADMAdapterAppLovinUtils.log("Interstitial ad hidden")
     GADMAdapterAppLovinMediationManager.sharedInstance.removeInterstitialZoneIdentifier(
       zoneIdentifier ?? "")
-    delegate?.willDismissFullScreenView()
     delegate?.didDismissFullScreenView()
   }
 

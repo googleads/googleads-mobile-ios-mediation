@@ -75,7 +75,6 @@ public final class GADMAppLovinRewardedDelegate: NSObject, @preconcurrency ALAdL
     let delegate = parentRenderer.delegate
     GADMAdapterAppLovinMediationManager.sharedInstance.removeRewardedZoneIdentifier(
       parentRenderer.zoneIdentifier ?? "")
-    delegate?.willDismissFullScreenView()
     delegate?.didDismissFullScreenView()
   }
 

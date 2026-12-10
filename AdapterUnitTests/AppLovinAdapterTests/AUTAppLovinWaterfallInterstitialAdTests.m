@@ -425,7 +425,6 @@ static NSString *const kZoneId = @"1234567890123456";
 - (void)testAdClosedEvents {
   AUTKMediationInterstitialAdEventDelegate *delegate = [self loadAd];
   [self->_appLovinDelegate ad:_adMock wasHiddenIn:OCMOCK_ANY];
-  XCTAssertTrue(delegate.willDismissFullScreenViewInvokeCount == 1);
   XCTAssertTrue(delegate.didDismissFullScreenViewInvokeCount == 1);
 }
 

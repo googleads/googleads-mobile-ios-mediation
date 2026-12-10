@@ -185,7 +185,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
         "AppLovinAdapter: Received will-dismiss-fullscreen callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner will dismiss fullscreen")
-    delegate?.willDismissFullScreenView()
+    // There is no corresponding callback on GMA SDK for willDismissFullscreenForAdView.
   }
 
   fileprivate func didDismissFullscreenForAdView(_ adView: ALAdView) {
