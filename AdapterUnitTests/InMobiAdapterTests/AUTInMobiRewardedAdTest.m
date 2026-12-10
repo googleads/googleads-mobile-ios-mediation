@@ -353,10 +353,7 @@
   [_capturedRewardedDelegate interstitial:_rewardedMock didInteractWithParams:nil];
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 
-  // Test dismiss events.
-  [_capturedRewardedDelegate interstitialWillDismiss:_rewardedMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
+  // Test dismiss event.
   [_capturedRewardedDelegate interstitialDidDismiss:_rewardedMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }

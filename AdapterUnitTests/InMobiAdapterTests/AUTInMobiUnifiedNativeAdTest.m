@@ -240,9 +240,6 @@
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 
   // Test full screen dismissal.
-  [_capturedNativeDelegate nativeWillDismissScreen:_nativeMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
   [_capturedNativeDelegate nativeDidDismissScreen:_nativeMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 

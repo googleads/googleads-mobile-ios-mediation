@@ -286,10 +286,7 @@
   [_capturedBannerDelegate bannerWillPresentScreen:_bannerMock];
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 
-  // Test full screen dismissal events.
-  [_capturedBannerDelegate bannerWillDismissScreen:_bannerMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
+  // Test full screen dismissal event.
   [_capturedBannerDelegate bannerDidDismissScreen:_bannerMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }

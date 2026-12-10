@@ -165,7 +165,6 @@ static CGFloat const DefaultIconScale = 1.0;
 
 - (void)nativeWillDismissScreen:(nonnull IMNative *)native {
   GADMAdapterInMobiLog(@"InMobi SDK will dismiss a screen from a native ad.");
-  [_nativeAdEventDelegate willDismissFullScreenView];
 }
 
 - (void)nativeDidDismissScreen:(nonnull IMNative *)native {

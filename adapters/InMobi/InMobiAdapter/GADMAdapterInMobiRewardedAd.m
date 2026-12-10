@@ -209,7 +209,6 @@
 
 - (void)interstitialWillDismiss:(nonnull IMInterstitial *)interstitial {
   GADMAdapterInMobiLog(@"InMobi SDK will dismiss a full screen rewarded ad.");
-  [_adEventDelegate willDismissFullScreenView];
 }
 
 - (void)interstitialDidDismiss:(nonnull IMInterstitial *)interstitial {

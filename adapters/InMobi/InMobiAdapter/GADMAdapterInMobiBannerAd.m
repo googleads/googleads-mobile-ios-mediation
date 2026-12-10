@@ -186,7 +186,6 @@
 
 - (void)bannerWillDismissScreen:(nonnull IMBanner *)banner {
   GADMAdapterInMobiLog(@"InMobi SDK will dismiss a full screen modal view from a banner ad.");
-  [_bannerAdEventDelegate willDismissFullScreenView];
 }
 
 - (void)bannerDidDismissScreen:(nonnull IMBanner *)banner {
