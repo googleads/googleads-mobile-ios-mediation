@@ -199,15 +199,6 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
-- (void)testAdDidLeaveApplication {
-  AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAd];
-  id<MaioBannerDelegate> adDelegate = (id<MaioBannerDelegate>)eventDelegate.bannerAd;
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
-  [adDelegate didLeaveApplication:_bannerMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-}
-
 - (void)testAdDidFailToShow {
   AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAd];
   id<MaioBannerDelegate> adDelegate = (id<MaioBannerDelegate>)eventDelegate.bannerAd;

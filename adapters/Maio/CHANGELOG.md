@@ -1,5 +1,8 @@
 ## maio iOS Mediation Adapter Changelog
 
+#### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### [Version 2.2.3.0](https://dl.google.com/googleadmobadssdk/mediation/ios/maio/MaioAdapter-2.2.3.0.zip)
 - Verified compatibility with maio SDK version 2.2.3.
 

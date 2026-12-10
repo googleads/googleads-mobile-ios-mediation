@@ -107,7 +107,6 @@
 - (void)didClose:(MaioRewarded *)ad {
   id<GADMediationRewardedAdEventDelegate> adEventDelegate = self.adEventDelegate;
   [adEventDelegate didEndVideo];
-  [adEventDelegate willDismissFullScreenView];
   [adEventDelegate didDismissFullScreenView];
 }
 

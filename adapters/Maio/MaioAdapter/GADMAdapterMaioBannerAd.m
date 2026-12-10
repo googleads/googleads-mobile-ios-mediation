@@ -117,8 +117,7 @@
 }
 
 - (void)didLeaveApplication:(MaioBannerView *)ad {
-  id<GADMediationBannerAdEventDelegate> adEventDelegate = self.adEventDelegate;
-  [adEventDelegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)didFailToShow:(MaioBannerView *)ad errorCode:(NSInteger)errorCode {

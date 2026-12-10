@@ -138,7 +138,6 @@
 
 - (void)didClose:(MaioInterstitial *)ad {
   id<GADMediationInterstitialAdEventDelegate> adEventDelegate = _adEventDelegate;
-  [adEventDelegate willDismissFullScreenView];
   [adEventDelegate didDismissFullScreenView];
 }
 

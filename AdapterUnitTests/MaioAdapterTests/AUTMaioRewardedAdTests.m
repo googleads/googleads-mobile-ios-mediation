@@ -203,11 +203,9 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
       (id<MaioRewardedLoadCallback, MaioRewardedShowCallback>)eventDelegate.rewardedAd;
 
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 0);
   [adDelegate didClose:_rewardedMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
 }
 

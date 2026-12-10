@@ -204,10 +204,8 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
       (id<MaioInterstitialLoadCallback, MaioInterstitialShowCallback>)eventDelegate.interstitialAd;
 
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   [adDelegate didClose:_interstitialMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 }
 
 @end
