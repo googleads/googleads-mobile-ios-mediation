@@ -112,7 +112,6 @@
 
 - (void)adDidDismiss:(PAGRewardModel *)ad {
   id<GADMediationRewardedAdEventDelegate> delegate = _delegate;
-  [delegate willDismissFullScreenView];
   [delegate didDismissFullScreenView];
 }
 

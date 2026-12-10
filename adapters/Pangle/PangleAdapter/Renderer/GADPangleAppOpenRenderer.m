@@ -114,7 +114,6 @@
 
 - (void)adDidDismiss:(PAGLAppOpenAd *)ad {
   id<GADMediationAppOpenAdEventDelegate> delegate = _delegate;
-  [delegate willDismissFullScreenView];
   [delegate didDismissFullScreenView];
 }
 

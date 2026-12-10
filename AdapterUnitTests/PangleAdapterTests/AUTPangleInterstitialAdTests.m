@@ -274,10 +274,8 @@
   id<PAGLInterstitialAdDelegate> adDelegate =
       (id<PAGLInterstitialAdDelegate>)eventDelegate.interstitialAd;
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
   [adDelegate adDidDismiss:_ad];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
