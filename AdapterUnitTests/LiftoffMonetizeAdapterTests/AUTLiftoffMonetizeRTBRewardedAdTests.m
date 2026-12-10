@@ -258,15 +258,13 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqualObjects(presentationError, liftoffError);
 }
 
-- (void)testRewardedAdWillCloseInvokesWillDismissFullScreenViewOnDelegate {
+- (void)testRewardedAdWillCloseDoesNotCrash {
   AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadRewardedAndGetEventDelegate];
   id<VungleRewardedDelegate> vungleRewardedDelegate =
       (id<VungleRewardedDelegate>)eventDelegate.rewardedAd;
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
 
+  // The body of this function is empty. This test verifies that calling it is a safe no-op.
   [vungleRewardedDelegate rewardedAdWillClose:_rewardedMock];
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 }
 
 - (void)testRewardedAdDidCloseInvokesDidEndVideoAndDidDismissFullScreenViewOnDelegate {

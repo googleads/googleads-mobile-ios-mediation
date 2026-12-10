@@ -138,7 +138,7 @@
 }
 
 - (void)rewardedAdWillClose:(nonnull VungleRewarded *)rewarded {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)rewardedAdDidClose:(nonnull VungleRewarded *)rewarded {

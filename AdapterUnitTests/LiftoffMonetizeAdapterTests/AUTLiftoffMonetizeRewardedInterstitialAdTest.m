@@ -469,18 +469,6 @@ static NSString *const kWatermark = @"watermark";
   XCTAssertEqualObjects(eventDelegate.didFailToPresentError, liftoffError);
 }
 
-- (void)testRewardedInterstitialWillCloseInvokesWillDismissFullScreenViewOnDelegate {
-  AUTKMediationRewardedAdEventDelegate *eventDelegate =
-      [self loadRewardedInterstitialAndGetEventDelegate];
-  id<VungleRewardedDelegate> vungleRewardedDelegate =
-      (id<VungleRewardedDelegate>)eventDelegate.rewardedAd;
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
-
-  [vungleRewardedDelegate rewardedAdWillClose:_rewardedMock];
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-}
-
 - (void)testRewardedInterstitialDidCloseInvokesDidEndVideoAndDidDismissFullScreenViewOnDelegate {
   AUTKMediationRewardedAdEventDelegate *eventDelegate =
       [self loadRewardedInterstitialAndGetEventDelegate];
@@ -566,7 +554,6 @@ static NSString *const kWatermark = @"watermark";
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
 
   [vungleRewardedDelegate rewardedAdWillClose:_rewardedMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 
   [vungleRewardedDelegate rewardedAdDidClose:_rewardedMock];
   XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);

@@ -129,7 +129,7 @@
 }
 
 - (void)interstitialAdWillClose:(nonnull VungleInterstitial *)interstitial {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)interstitialAdDidClose:(nonnull VungleInterstitial *)interstitial {

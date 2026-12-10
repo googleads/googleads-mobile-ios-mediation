@@ -1,5 +1,9 @@
 ## Liftoff Monetize iOS Mediation Adapter Changelog
 
+#### Next Version
+
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### Version 7.8.1.0 (In progress)
 
 #### [Version 7.8.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/liftoffmonetize/LiftoffMonetizeAdapter-7.8.0.0.zip)
