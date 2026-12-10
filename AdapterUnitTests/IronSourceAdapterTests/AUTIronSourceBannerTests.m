@@ -214,15 +214,6 @@ static NSString *const AUTIronSourceBannerTestsInstanceId = @"1234";
   XCTAssertEqual(delegate.reportClickInvokeCount, 1);
 }
 
-- (void)testBannerCloseDelegateCallback {
-  AUTKMediationBannerAdEventDelegate *delegate = [self loadBannerAd];
-
-  XCTAssertNotNil(_bannerAdDelegate);
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
-  [_bannerAdDelegate bannerWillLeaveApplication:AUTIronSourceBannerTestsInstanceId];
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
-}
-
 - (void)testViewReturnsLoadedIronSourceBannerAd {
   AUTKMediationBannerAdEventDelegate *delegate = [self loadBannerAd];
   id<GADMediationBannerAd> mediationBannerAd = delegate.bannerAd;

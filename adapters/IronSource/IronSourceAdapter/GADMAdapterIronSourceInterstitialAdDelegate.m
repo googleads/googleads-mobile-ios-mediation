@@ -65,7 +65,6 @@
     return;
   }
 
-  [eventDelegate willDismissFullScreenView];
   [eventDelegate didDismissFullScreenView];
 }
 

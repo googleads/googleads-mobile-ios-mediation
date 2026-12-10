@@ -1,5 +1,8 @@
 ## IronSource iOS Mediation Adapter Changelog
 
+#### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+
 #### [Version 9.8.0.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/ironsource/IronSourceAdapter-9.8.0.0.0.zip)
 - Verified compatibility with IronSource SDK version 9.8.0.0.
 

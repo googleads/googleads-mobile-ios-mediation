@@ -209,15 +209,13 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
-- (void)testInterstitialAdDidDismissInvokesDismissCallbacks {
+- (void)testInterstitialAdDidDismissInvokesDidDismissFullScreenView {
   AUTKMediationInterstitialAdEventDelegate *eventDelegate = [self loadInterstitialAd];
   id<ISAInterstitialAdDelegate> delegate =
       (id<ISAInterstitialAdDelegate>)_adapter.rtbInterstitialAd;
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
   [delegate interstitialAdDidDismiss:_isaInterstitialAdMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 

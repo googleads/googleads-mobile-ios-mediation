@@ -203,14 +203,12 @@ static id<ISDemandOnlyRewardedVideoDelegate> _ironSourceRewardedAdDelegate;
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
-- (void)testRewardedVideoDidCloseInvokesWillDismissFullScreenViewAndDidDismissFullScreenView {
+- (void)testRewardedVideoDidCloseInvokesDidDismissFullScreenView {
   AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadRewardedAdAndGetEventDelegate];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [_ironSourceRewardedAdDelegate rewardedVideoDidClose:_instanceId];
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 

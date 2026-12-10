@@ -171,7 +171,6 @@
   if (!interstitialDelegate) {
     return;
   }
-  [interstitialDelegate willDismissFullScreenView];
   [interstitialDelegate didDismissFullScreenView];
 }
 

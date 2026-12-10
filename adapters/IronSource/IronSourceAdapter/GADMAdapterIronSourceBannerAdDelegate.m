@@ -97,17 +97,6 @@
       onLog:[NSString stringWithFormat:
                           @"IronSource banner ad will leave the application for Instance ID: %@",
                           instanceId]];
-
-  GADMAdapterIronSourceBannerAd *adInstance =
-      [GADMAdapterIronSourceBannerAd delegateForKey:instanceId];
-  if (adInstance == nil) {
-    return;
-  }
-
-  id<GADMediationBannerAdEventDelegate> eventDelegate = [adInstance getBannerAdEventDelegate];
-  if (eventDelegate != nil) {
-    [eventDelegate willDismissFullScreenView];
-  }
 }
 
 @end

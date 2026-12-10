@@ -209,15 +209,13 @@ static id<ISDemandOnlyInterstitialDelegate> kIronSourceInterstitialDelegate;
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
-- (void)testInterstitialDidCloseInvokesWillDismissFullScreenViewAndDidDismissFullScreenView {
+- (void)testInterstitialDidCloseInvokesDidDismissFullScreenView {
   AUTKMediationInterstitialAdEventDelegate *eventDelegate =
       [self loadInterstitialAndGetEventDelegate];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [kIronSourceInterstitialDelegate interstitialDidClose:_instanceId];
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 

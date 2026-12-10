@@ -144,7 +144,6 @@
   if (!rewardedDelegate) {
     return;
   }
-  [rewardedDelegate willDismissFullScreenView];
   [rewardedDelegate didDismissFullScreenView];
 }
 
