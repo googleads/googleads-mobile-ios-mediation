@@ -215,12 +215,10 @@
   XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
 
   // Simulate dismissing the presented ad.
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didRewardUserInvokeCount, 0);
   [unityDelegate unityAdsShowComplete:AUTUnityPlacementID
                       withFinishState:kUnityShowCompletionStateCompleted];
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
 
   // Reward must be granted when video is dismissed with completed state.
@@ -264,12 +262,10 @@
   XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
 
   // Simulate skipped video dismissal.
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didRewardUserInvokeCount, 0);
   [unityDelegate unityAdsShowComplete:AUTUnityPlacementID
                       withFinishState:kUnityShowCompletionStateSkipped];
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
 
   // No reward should be granted for skipped video.

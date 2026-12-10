@@ -210,11 +210,9 @@
   XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
 
   // Simulate dismissing the presented ad.
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 0);
   [adapterDelegate unityAdsShowComplete:AUTUnityPlacementID
                         withFinishState:kUnityShowCompletionStateCompleted];
-  XCTAssertEqual(delegate.willDismissFullScreenViewInvokeCount, 1);
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
 }
 

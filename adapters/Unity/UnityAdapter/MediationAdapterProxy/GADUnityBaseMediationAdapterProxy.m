@@ -37,7 +37,6 @@
 - (void)unityAdsShowComplete:(nonnull NSString *)placementId
              withFinishState:(UnityAdsShowCompletionState)state {
   id<GADMediationAdEventDelegate> delegate = self.eventDelegate;
-  [delegate willDismissFullScreenView];
   [delegate didDismissFullScreenView];
 }
 

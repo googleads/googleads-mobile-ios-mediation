@@ -1,6 +1,7 @@
 ## Unity Ads iOS Mediation Adapter Changelog
 
 #### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Maps `ageRestrictedTreatment` to Unity Ads SDK privacy settings.
 - Updated the adapter to report the Unity Ads SDK's initialization error code
   in the "com.google.mediation.unitySDK" error domain when the Unity Ads SDK
