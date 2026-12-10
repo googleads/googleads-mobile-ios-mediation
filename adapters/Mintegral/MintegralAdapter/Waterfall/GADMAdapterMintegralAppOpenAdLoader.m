@@ -121,7 +121,7 @@
 }
 
 - (void)splashADWillClose:(nonnull MTGSplashAD *)splashAD {
-  [_adEventDelegate willDismissFullScreenView];
+  // Not used.
 }
 
 - (void)splashADDidClose:(nonnull MTGSplashAD *)splashAD {

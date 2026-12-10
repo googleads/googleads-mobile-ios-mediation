@@ -127,7 +127,6 @@
              withConverted:(BOOL)converted
             withRewardInfo:(nullable MTGRewardAdInfo *)rewardInfo {
   id<GADMediationRewardedAdEventDelegate> adEventDelegate = _adEventDelegate;
-  [adEventDelegate willDismissFullScreenView];
   if (converted) {
     [adEventDelegate didRewardUser];
   }

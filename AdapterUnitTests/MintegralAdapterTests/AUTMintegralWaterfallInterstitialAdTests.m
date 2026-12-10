@@ -223,7 +223,6 @@ static NSString *const kUnitID = @"67890";
   // Assert the initial values of the counts before they are verified after the "Act" steps.
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [_adLoader presentFromViewController:controller];
@@ -232,7 +231,6 @@ static NSString *const kUnitID = @"67890";
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
 
   [_adLoader newInterstitialAdDismissedWithConverted:YES adManager:_interstitialAdMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 
   [_adLoader newInterstitialAdDidClosed:_interstitialAdMock];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);

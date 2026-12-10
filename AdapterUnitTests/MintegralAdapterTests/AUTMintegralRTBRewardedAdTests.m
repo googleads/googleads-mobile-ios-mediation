@@ -243,7 +243,6 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [_adLoader presentFromViewController:controller];
@@ -257,7 +256,6 @@ static NSString *const kBidResponse = @"bidResponse";
 
   [_adLoader onVideoAdDismissed:kPlacementID unitId:kUnitID withConverted:NO withRewardInfo:nil];
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 
   [_adLoader onVideoAdDidClosed:kPlacementID unitId:kUnitID];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
@@ -279,7 +277,6 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [_adLoader presentFromViewController:controller];
@@ -290,7 +287,6 @@ static NSString *const kBidResponse = @"bidResponse";
 
   [_adLoader onVideoAdDismissed:kPlacementID unitId:kUnitID withConverted:YES withRewardInfo:nil];
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 
   [_adLoader onVideoAdDidClosed:kPlacementID unitId:kUnitID];
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);

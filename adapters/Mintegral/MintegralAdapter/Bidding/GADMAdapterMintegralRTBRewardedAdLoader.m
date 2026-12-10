@@ -135,7 +135,6 @@
     return;
   }
 
-  [adEventDelegate willDismissFullScreenView];
   if (converted) {
     [adEventDelegate didRewardUser];
   }

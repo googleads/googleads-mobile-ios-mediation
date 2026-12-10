@@ -228,8 +228,6 @@ static NSString *const kUnitID = @"67890";
 
   [_adLoader splashADWillClose:self->_splashAdMock];
 
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
   [_adLoader splashADDidClose:self->_splashAdMock];
 
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);

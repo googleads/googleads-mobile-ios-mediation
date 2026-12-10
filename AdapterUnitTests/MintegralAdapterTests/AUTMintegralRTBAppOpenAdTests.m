@@ -234,7 +234,6 @@ static NSString *const kBidResponse = @"bidResponse";
   // Assert the initial values of the counts before they are verified after the "Act" steps.
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 0);
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
 
   [_adLoader presentFromViewController:[[UIViewController alloc] init]];
@@ -243,8 +242,6 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
 
   [_adLoader splashADWillClose:_splashAdMock];
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
 
   [_adLoader splashADDidClose:_splashAdMock];
 

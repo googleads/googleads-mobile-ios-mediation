@@ -110,7 +110,7 @@
 
 - (void)newInterstitialAdDismissedWithConverted:(BOOL)converted
                                       adManager:(MTGNewInterstitialAdManager *_Nonnull)adManager {
-  [_adEventDelegate willDismissFullScreenView];
+  // Not used.
 }
 
 - (void)newInterstitialAdDidClosed:(MTGNewInterstitialAdManager *_Nonnull)adManager {
