@@ -1,6 +1,6 @@
 ## Pangle iOS Mediation Adapter Changelog
 
-#### Next Version
+#### Version 8.5.0.6.0 (In progress)
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 
 #### [Version 8.5.0.5.0](https://dl.google.com/googleadmobadssdk/mediation/ios/pangle/PangleAdapter-8.5.0.5.0.zip)

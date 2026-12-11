@@ -1188,7 +1188,7 @@
 			repositoryURL = "https://github.com/bytedance/AdsGlobalPackage.git";
 			requirement = {
 				kind = exactVersion;
-				version = "8.5.0-release.5";
+				version = "8.5.0-release.6";
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
