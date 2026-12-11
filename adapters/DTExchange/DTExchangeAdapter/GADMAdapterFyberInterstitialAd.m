@@ -16,8 +16,6 @@
 
 #import <IASDKCore/IASDKCore.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterFyberConstants.h"
 #import "GADMAdapterFyberUtils.h"
 
@@ -57,25 +55,7 @@
 
 - (void)loadInterstitialAdWithCompletionHandler:
     (GADMediationInterstitialLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalAdLoadHandler =
-      [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      id<GADMediationInterstitialAd> interstitialAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(interstitialAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberInterstitialAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -94,7 +74,7 @@
         if (error) {
           GADMAdapterFyberLog(@"Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
@@ -132,7 +112,7 @@
       NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
           GADMAdapterFyberErrorInvalidServerParameters, @"Missing or Invalid Spot ID.");
       GADMAdapterFyberLog(@"%@", error.localizedDescription);
-      _loadCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
       return;
     }
 
@@ -163,11 +143,11 @@
 
         if (error) {
           GADMAdapterFyberLog(@"Failed to load interstitial ad: %@", error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
-        strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+        [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
       };
 
   if (bidResponse) {
@@ -176,6 +156,19 @@
                withCompletion:completionCallback];
   } else {
     [_adSpot fetchAdWithCompletion:completionCallback];
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
   }
 }
 

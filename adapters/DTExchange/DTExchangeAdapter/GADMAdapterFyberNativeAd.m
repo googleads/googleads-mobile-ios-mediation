@@ -16,8 +16,6 @@
 
 #import <IASDKCore/IASDKCore.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterFyberConstants.h"
 #import "GADMAdapterFyberUtils.h"
 
@@ -50,24 +48,7 @@
 
 - (void)loadNativeAdWithCompletionHandler:
     (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalAdLoadHandler = [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler =
-      ^id<GADMediationNativeAdEventDelegate>(id<GADMediationNativeAd> nativeAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(nativeAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberNativeAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -86,7 +67,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
@@ -125,16 +106,29 @@
 
                      if (!error) {
                        strongSelf->_nativeAdAssets = nativeAdAssets;
-                       strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+                       [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
                      } else {
                        if (error) {
                          GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                                              error.localizedDescription);
-                         strongSelf->_loadCompletionHandler(nil, error);
+                         [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
                          return;
                        }
                      }
                    }];
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationNativeAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
+  }
 }
 
 #pragma mark - GADMediationNativeAd

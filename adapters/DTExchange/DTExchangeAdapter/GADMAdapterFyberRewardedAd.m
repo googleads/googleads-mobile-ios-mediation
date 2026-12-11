@@ -69,25 +69,7 @@
 
 - (void)loadRewardedAdWithCompletionHandler:
     (GADMediationRewardedLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalAdLoadHandler =
-      [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      id<GADMediationRewardedAd> rewardedAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(rewardedAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberRewardedAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -106,7 +88,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
@@ -151,7 +133,7 @@
       NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
           GADMAdapterFyberErrorInvalidServerParameters, @"Missing or Invalid Spot ID.");
       GADMAdapterFyberLog(@"%@", error.localizedDescription);
-      _loadCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
       return;
     }
     request = GADMAdapterFyberBuildRequestWithSpotIDAndAdConfiguration(spotID, _adConfiguration);
@@ -180,9 +162,9 @@
 
         if (error) {
           GADMAdapterFyberLog(@"Failed to load rewarded ad: %@", error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
         } else {
-          strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
         }
       };
 
@@ -192,6 +174,19 @@
                withCompletion:completionCallback];
   } else {
     [_adSpot fetchAdWithCompletion:completionCallback];
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
   }
 }
 
