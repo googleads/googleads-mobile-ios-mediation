@@ -156,7 +156,7 @@ public final class GADMediationAdapterAppLovin: NSObject, @preconcurrency RTBAda
       return
     }
 
-    guard let sharedSdk = ALSdk.shared() as ALSdk? else {
+    guard let sharedSdk = ALSdk.shared() as ALSdk?, sharedSdk.isInitialized else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."

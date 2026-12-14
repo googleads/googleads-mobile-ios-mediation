@@ -460,4 +460,45 @@
   [self waitForExpectations:@[ signalsExpectation ]];
 }
 
+- (void)testCollectSignalsFailureIfALSdkIsNotInitialized {
+  GADMediationAdapterAppLovin *adapter = [[GADMediationAdapterAppLovin alloc] init];
+  id appLovinSdkMock = OCMClassMock([ALSdk class]);
+  id adServiceMock = OCMClassMock([ALAdService class]);
+  OCMStub(ClassMethod([appLovinSdkMock shared])).andReturn(appLovinSdkMock);
+  OCMStub([appLovinSdkMock isInitialized]).andReturn(NO);
+  OCMStub([appLovinSdkMock adService]).andReturn(adServiceMock);
+  OCMReject([adServiceMock collectBidTokenWithCompletion:OCMOCK_ANY]);
+
+  XCTestExpectation *signalsExpectation = [[XCTestExpectation alloc] init];
+
+  AUTKRTBRequestParameters *parameters = [[AUTKRTBRequestParameters alloc] init];
+  AUTKRTBMediationSignalsConfiguration *configuration =
+      [[AUTKRTBMediationSignalsConfiguration alloc] init];
+  parameters.configuration = configuration;
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  configuration.credentials = @[ credentials ];
+
+  NSString *sdkKey =
+      @"12345678901234567890123456789012345678901234567890123456789012345678901234567890123456";
+  credentials.settings = @{@"sdkKey" : sdkKey};
+
+  [adapter
+      collectSignalsForRequestParameters:parameters
+                       completionHandler:^(NSString *_Nullable signals, NSError *_Nullable error) {
+                         XCTAssertNil(signals);
+                         XCTAssertEqualObjects(error.domain,
+                                               GADMAdapterAppLovinConstant.errorDomain);
+                         XCTAssertEqual(error.code,
+                                        GADMAdapterAppLovinErrorAppLovinSDKNotInitialized);
+                         XCTAssertEqualObjects(error.localizedFailureReason,
+                                               @"AppLovin SDK not initialized.");
+                         [signalsExpectation fulfill];
+                       }];
+
+  [self waitForExpectations:@[ signalsExpectation ]];
+  OCMVerifyAll(adServiceMock);
+  [appLovinSdkMock stopMocking];
+  [adServiceMock stopMocking];
+}
+
 @end
