@@ -25,8 +25,12 @@ final class RewardedAdLoader: NSObject {
   /// The ad event delegate which is used to report rewarded related information to the Google Mobile Ads SDK.
   private weak var eventDelegate: MediationRewardedAdEventDelegate?
 
+  /// The queue for serializing access to `loadCompletionHandler`.
+  private let loadCompletionQueue = DispatchQueue(
+    label: "com.google.molocoRewardedAdLoadCompletionQueue")
+
   /// The completion handler to call when the rewarded ad loading succeeds or fails.
-  private let loadCompletionHandler: GADMediationRewardedLoadCompletionHandler
+  private var loadCompletionHandler: GADMediationRewardedLoadCompletionHandler?
 
   /// The factory class used to create rewarded ads.
   private let molocoRewardedFactory: MolocoRewardedFactory
@@ -50,7 +54,7 @@ final class RewardedAdLoader: NSObject {
       let error = MolocoUtils.error(
         code: .adServingNotSupported,
         description: "Moloco SDK does not support serving ads on iOS 12 and below")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -58,13 +62,13 @@ final class RewardedAdLoader: NSObject {
     guard let molocoAdUnitID else {
       let error = MolocoUtils.error(
         code: .invalidAdUnitId, description: "Missing required parameter")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
     guard let bidResponse = adConfiguration.bidResponse else {
       let error = MolocoUtils.error(code: .nilBidResponse, description: "Nil bid response.")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -74,6 +78,19 @@ final class RewardedAdLoader: NSObject {
       self.rewardedAd = self.molocoRewardedFactory.createRewarded(
         for: molocoAdUnitID, delegate: self, watermarkData: adConfiguration.watermark)
       self.rewardedAd?.load(bidResponse: bidResponse)
+    }
+  }
+
+  private func handleLoadedAd(_ ad: MediationRewardedAd?, error: Error?) {
+    let completionHandler: GADMediationRewardedLoadCompletionHandler? = loadCompletionQueue.sync {
+      let handler = loadCompletionHandler
+      loadCompletionHandler = nil
+      return handler
+    }
+    guard let completionHandler else { return }
+    let delegate = completionHandler(ad, error)
+    if ad != nil {
+      eventDelegate = delegate
     }
   }
 
@@ -118,11 +135,11 @@ extension RewardedAdLoader: MolocoRewardedDelegate {
   }
 
   func didLoad(ad: any MolocoSDK.MolocoAd) {
-    eventDelegate = loadCompletionHandler(self, nil)
+    handleLoadedAd(self, error: nil)
   }
 
   func failToLoad(ad: any MolocoSDK.MolocoAd, with error: (any Error)?) {
-    _ = loadCompletionHandler(nil, error)
+    handleLoadedAd(nil, error: error)
   }
 
   func didShow(ad: any MolocoSDK.MolocoAd) {

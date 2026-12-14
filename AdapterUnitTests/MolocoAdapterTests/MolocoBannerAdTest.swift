@@ -133,6 +133,40 @@ final class MolocoBannerAdTest: XCTestCase {
     XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
   }
 
+  func testBannerRepeatedLoadSuccess_invokesCompletionOnceAndPreservesEventDelegate() throws {
+    let molocoBannerFactory = FakeMolocoBannerFactory()
+    let adapter = MolocoMediationAdapter(molocoBannerFactory: molocoBannerFactory)
+    let mediationAdConfig = AUTKMediationBannerAdConfiguration()
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = [MolocoConstants.adUnitIdKey: Self.testAdUnitID]
+    mediationAdConfig.credentials = credentials
+    mediationAdConfig.bidResponse = Self.testBidResponse
+    let adEventDelegate = AUTKMediationBannerAdEventDelegate()
+    var completionInvokeCount = 0
+    let loadExpectation = expectation(description: "Banner ad loaded.")
+    adapter.loadBanner(for: mediationAdConfig) { ad, error in
+      completionInvokeCount += 1
+      guard completionInvokeCount == 1 else {
+        // Mimic GMA SDK returning nil on duplicate completion invocations.
+        return nil
+      }
+      XCTAssertNotNil(ad)
+      XCTAssertNil(error)
+      loadExpectation.fulfill()
+      return adEventDelegate
+    }
+    wait(for: [loadExpectation], timeout: AUTKExpectationTimeout)
+    let fakeBanner = try XCTUnwrap(molocoBannerFactory.fakeMolocoBanner)
+
+    fakeBanner.bannerDelegate?.didLoad(ad: fakeBanner)
+    fakeBanner.bannerDelegate?.didShow(ad: fakeBanner)
+    fakeBanner.bannerDelegate?.didClick(on: fakeBanner)
+
+    XCTAssertEqual(completionInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 2)
+    XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 2)
+  }
+
   func testBannerShowFailureWithError() throws {
     let showError = NSError(domain: "moloco_sdk_domain", code: 1002)
     let molocoBannerFactory = FakeMolocoBannerFactory(showError: showError)

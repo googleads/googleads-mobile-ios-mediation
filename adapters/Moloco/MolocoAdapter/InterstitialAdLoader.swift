@@ -22,8 +22,12 @@ final class InterstitialAdLoader: NSObject {
   /// The interstitial ad configuration.
   private let adConfiguration: MediationInterstitialAdConfiguration
 
+  /// The queue for serializing access to `loadCompletionHandler`.
+  private let loadCompletionQueue = DispatchQueue(
+    label: "com.google.molocoInterstitialAdLoadCompletionQueue")
+
   /// The completion handler to call when interstitial ad loading succeeds or fails.
-  private let loadCompletionHandler: GADMediationInterstitialLoadCompletionHandler
+  private var loadCompletionHandler: GADMediationInterstitialLoadCompletionHandler?
 
   /// The ad event delegate which is used to report interstitial related information to the Google Mobile Ads SDK.
   private weak var eventDelegate: MediationInterstitialAdEventDelegate?
@@ -48,7 +52,7 @@ final class InterstitialAdLoader: NSObject {
       let error = MolocoUtils.error(
         code: .adServingNotSupported,
         description: "Moloco SDK does not support serving ads on iOS 12 and below")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -56,13 +60,13 @@ final class InterstitialAdLoader: NSObject {
     guard let molocoAdUnitId = molocoAdUnitId else {
       let error = MolocoUtils.error(
         code: .invalidAdUnitId, description: "Missing required parameter")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
     guard let bidResponse = adConfiguration.bidResponse else {
       let error = MolocoUtils.error(code: .nilBidResponse, description: "Nil bid response.")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -72,6 +76,20 @@ final class InterstitialAdLoader: NSObject {
       self.interstitialAd = self.molocoInterstitialFactory.createInterstitial(
         for: molocoAdUnitId, delegate: self, watermarkData: adConfiguration.watermark)
       self.interstitialAd?.load(bidResponse: bidResponse)
+    }
+  }
+
+  private func handleLoadedAd(_ ad: MediationInterstitialAd?, error: Error?) {
+    let completionHandler: GADMediationInterstitialLoadCompletionHandler? = loadCompletionQueue.sync
+    {
+      let handler = loadCompletionHandler
+      loadCompletionHandler = nil
+      return handler
+    }
+    guard let completionHandler else { return }
+    let delegate = completionHandler(ad, error)
+    if ad != nil {
+      eventDelegate = delegate
     }
   }
 
@@ -104,11 +122,11 @@ extension InterstitialAdLoader: MediationInterstitialAd {
 
 extension InterstitialAdLoader: MolocoInterstitialDelegate {
   func didLoad(ad: any MolocoSDK.MolocoAd) {
-    eventDelegate = loadCompletionHandler(self, nil)
+    handleLoadedAd(self, error: nil)
   }
 
   func failToLoad(ad: any MolocoSDK.MolocoAd, with error: (any Error)?) {
-    _ = loadCompletionHandler(nil, error)
+    handleLoadedAd(nil, error: error)
   }
 
   func didShow(ad: any MolocoSDK.MolocoAd) {

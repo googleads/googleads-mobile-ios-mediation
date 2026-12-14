@@ -1,5 +1,9 @@
 ## Moloco iOS Mediation Adapter Changelog
 
+#### Next Version
+
+- Fixed an issue where ad events could be dropped if the Moloco SDK reported an ad load more than once.
+
 #### Version 4.13.1.0 (In progress)
 
 #### [Version 4.13.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/moloco/MolocoAdapter-4.13.0.0.zip)

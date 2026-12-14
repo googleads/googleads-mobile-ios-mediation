@@ -25,8 +25,12 @@ final class BannerAdLoader: NSObject {
   /// The ad event delegate which is used to report banner related information to the Google Mobile Ads SDK.
   private weak var eventDelegate: MediationBannerAdEventDelegate?
 
-  /// The completion handler to call when the rewarded ad loading succeeds or fails.
-  private let loadCompletionHandler: GADMediationBannerLoadCompletionHandler
+  /// The queue for serializing access to `loadCompletionHandler`.
+  private let loadCompletionQueue = DispatchQueue(
+    label: "com.google.molocoBannerAdLoadCompletionQueue")
+
+  /// The completion handler to call when the banner ad loading succeeds or fails.
+  private var loadCompletionHandler: GADMediationBannerLoadCompletionHandler?
 
   /// The factory class used to create banner ads.
   private let molocoBannerFactory: MolocoBannerFactory
@@ -50,7 +54,7 @@ final class BannerAdLoader: NSObject {
       let error = MolocoUtils.error(
         code: .adServingNotSupported,
         description: "Moloco SDK does not support serving ads on iOS 12 and below")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -58,13 +62,13 @@ final class BannerAdLoader: NSObject {
     guard let molocoAdUnitID else {
       let error = MolocoUtils.error(
         code: .invalidAdUnitId, description: "Missing required parameter")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
     guard let bidResponse = adConfiguration.bidResponse else {
       let error = MolocoUtils.error(code: .nilBidResponse, description: "Nil bid response.")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -174,6 +178,19 @@ final class BannerAdLoader: NSObject {
       || adSize.size.height == AdSizeLeaderboard.size.height
   }
 
+  private func handleLoadedAd(_ ad: MediationBannerAd?, error: Error?) {
+    let completionHandler: GADMediationBannerLoadCompletionHandler? = loadCompletionQueue.sync {
+      let handler = loadCompletionHandler
+      loadCompletionHandler = nil
+      return handler
+    }
+    guard let completionHandler else { return }
+    let delegate = completionHandler(ad, error)
+    if ad != nil {
+      eventDelegate = delegate
+    }
+  }
+
 }
 
 // MARK: - MediationBannerAd
@@ -200,11 +217,11 @@ extension BannerAdLoader: MediationBannerAd {
 extension BannerAdLoader: MolocoBannerDelegate {
 
   func didLoad(ad: MolocoAd) {
-    eventDelegate = loadCompletionHandler(self, nil)
+    handleLoadedAd(self, error: nil)
   }
 
   func failToLoad(ad: MolocoAd, with error: Error?) {
-    _ = loadCompletionHandler(nil, error)
+    handleLoadedAd(nil, error: error)
   }
 
   func didShow(ad: MolocoAd) {

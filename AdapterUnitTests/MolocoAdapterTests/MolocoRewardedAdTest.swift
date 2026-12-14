@@ -1,4 +1,5 @@
 import AdapterUnitTestKit
+import GoogleMobileAds
 import MolocoSDK
 import XCTest
 
@@ -97,6 +98,49 @@ final class MolocoRewardedAdTest: XCTestCase {
     MolocoTestUtils.flushMainThread(self)
 
     XCTAssertNil(adEventDelegate.didFailToPresentError)
+    XCTAssertEqual(adEventDelegate.willPresentFullScreenViewInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.didDismissFullScreenViewInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.didStartVideoInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.didRewardUserInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.didEndVideoInvokeCount, 1)
+  }
+
+  func testRewardedRepeatedLoadSuccess_invokesCompletionOnceAndPreservesEventDelegate() throws {
+    let molocoRewardedFactory = FakeMolocoRewardedFactory(loadError: nil)
+    let adapter = MolocoMediationAdapter(molocoRewardedFactory: molocoRewardedFactory)
+    let mediationAdConfig = AUTKMediationRewardedAdConfiguration()
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = [MolocoConstants.adUnitIdKey: Self.testAdUnitID]
+    mediationAdConfig.credentials = credentials
+    mediationAdConfig.bidResponse = Self.testBidResponse
+    let adEventDelegate = AUTKMediationRewardedAdEventDelegate()
+    var loadedAd: MediationRewardedAd?
+    var completionInvokeCount = 0
+    let loadExpectation = expectation(description: "Rewarded ad loaded.")
+    adapter.loadRewardedAd(for: mediationAdConfig) { ad, error in
+      completionInvokeCount += 1
+      guard completionInvokeCount == 1 else {
+        // Mimic GMA SDK returning nil on duplicate completion invocations.
+        return nil
+      }
+      XCTAssertNotNil(ad)
+      XCTAssertNil(error)
+      loadedAd = ad
+      loadExpectation.fulfill()
+      return adEventDelegate
+    }
+    wait(for: [loadExpectation], timeout: AUTKExpectationTimeout)
+    let fakeRewarded = try XCTUnwrap(molocoRewardedFactory.fakeMolocoRewarded)
+    let rewardedAd = try XCTUnwrap(loadedAd)
+    let viewController = UIViewController()
+
+    fakeRewarded.rewardedDelegate?.didLoad(ad: fakeRewarded)
+    rewardedAd.present(from: viewController)
+    MolocoTestUtils.flushMainThread(self)
+
+    XCTAssertEqual(completionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.willPresentFullScreenViewInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)

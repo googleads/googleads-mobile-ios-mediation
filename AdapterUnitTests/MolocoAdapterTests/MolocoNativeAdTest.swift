@@ -1,4 +1,5 @@
 import AdapterUnitTestKit
+import GoogleMobileAds
 import MolocoSDK
 import XCTest
 
@@ -106,6 +107,45 @@ final class MolocoNativeAdTest: XCTestCase {
       with: .bodyAsset, view: UIView(), viewController: UIViewController())
 
     XCTAssertNil(adEventDelegate.didFailToPresentError)
+    XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)
+  }
+
+  func testNativeRepeatedLoadSuccess_invokesCompletionOnceAndPreservesEventDelegate() throws {
+    let molocoNativeFactory = FakeMolocoNativeFactory(loadError: nil)
+    let adapter = MolocoMediationAdapter(molocoNativeFactory: molocoNativeFactory)
+    let mediationAdConfig = AUTKMediationNativeAdConfiguration()
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = [MolocoConstants.adUnitIdKey: Self.testAdUnitID]
+    mediationAdConfig.credentials = credentials
+    mediationAdConfig.bidResponse = Self.testBidResponse
+    let adEventDelegate = AUTKMediationNativeAdEventDelegate()
+    var loadedAd: MediationNativeAd?
+    var completionInvokeCount = 0
+    let loadExpectation = expectation(description: "Native ad loaded.")
+    adapter.loadNativeAd(for: mediationAdConfig) { ad, error in
+      completionInvokeCount += 1
+      guard completionInvokeCount == 1 else {
+        // Mimic GMA SDK returning nil on duplicate completion invocations.
+        return nil
+      }
+      XCTAssertNotNil(ad)
+      XCTAssertNil(error)
+      loadedAd = ad
+      loadExpectation.fulfill()
+      return adEventDelegate
+    }
+    wait(for: [loadExpectation], timeout: AUTKExpectationTimeout)
+    let fakeNative = try XCTUnwrap(molocoNativeFactory.fakeMolocoNative)
+    let nativeAd = try XCTUnwrap(loadedAd)
+    let view = UIView()
+    let viewController = UIViewController()
+
+    fakeNative.nativeDelegate?.didLoad(ad: fakeNative)
+    nativeAd.didRecordImpression?()
+    nativeAd.didRecordClickOnAsset?(with: .bodyAsset, view: view, viewController: viewController)
+
+    XCTAssertEqual(completionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)
   }

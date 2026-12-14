@@ -22,8 +22,12 @@ final class NativeAdLoader: NSObject {
   /// The native ad configuration.
   private let adConfiguration: MediationNativeAdConfiguration
 
+  /// The queue for serializing access to `loadCompletionHandler`.
+  private let loadCompletionQueue = DispatchQueue(
+    label: "com.google.molocoNativeAdLoadCompletionQueue")
+
   /// The completion handler to call when native ad loading succeeds or fails.
-  private let loadCompletionHandler: GADMediationNativeLoadCompletionHandler
+  private var loadCompletionHandler: GADMediationNativeLoadCompletionHandler?
 
   /// The ad event delegate which is used to report native related information to the Google Mobile Ads SDK.
   private weak var eventDelegate: MediationNativeAdEventDelegate?
@@ -50,7 +54,7 @@ final class NativeAdLoader: NSObject {
       let error = MolocoUtils.error(
         code: .adServingNotSupported,
         description: "Moloco SDK does not support serving ads on iOS 12 and below")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -58,13 +62,13 @@ final class NativeAdLoader: NSObject {
     guard let molocoAdUnitId = molocoAdUnitId else {
       let error = MolocoUtils.error(
         code: .invalidAdUnitId, description: "Missing required parameter")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
     guard let bidResponse = adConfiguration.bidResponse else {
       let error = MolocoUtils.error(code: .nilBidResponse, description: "Nil bid response.")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
@@ -75,12 +79,25 @@ final class NativeAdLoader: NSObject {
         for: molocoAdUnitId, delegate: self, watermarkData: adConfiguration.watermark)
       guard self.nativeAd != nil else {
         let error = MolocoUtils.error(code: .invalidAdUnitId, description: "Ad not loaded.")
-        _ = loadCompletionHandler(nil, error)
+        self.handleLoadedAd(nil, error: error)
         return
       }
       self.nativeAd?.load(bidResponse: bidResponse)
     }
 
+  }
+
+  private func handleLoadedAd(_ ad: MediationNativeAd?, error: Error?) {
+    let completionHandler: GADMediationNativeLoadCompletionHandler? = loadCompletionQueue.sync {
+      let handler = loadCompletionHandler
+      loadCompletionHandler = nil
+      return handler
+    }
+    guard let completionHandler else { return }
+    let delegate = completionHandler(ad, error)
+    if ad != nil {
+      eventDelegate = delegate
+    }
   }
 
 }
@@ -92,15 +109,15 @@ extension NativeAdLoader: MolocoNativeAdDelegate {
 
     guard ad.isReady else {
       let error = MolocoUtils.error(code: .adNotReadyForShow, description: "Ad not ready to show.")
-      _ = loadCompletionHandler(nil, error)
+      handleLoadedAd(nil, error: error)
       return
     }
 
-    eventDelegate = loadCompletionHandler(self, nil)
+    handleLoadedAd(self, error: nil)
   }
 
   func failToLoad(ad: any MolocoSDK.MolocoAd, with error: (any Error)?) {
-    _ = loadCompletionHandler(nil, error)
+    handleLoadedAd(nil, error: error)
   }
 
   func didShow(ad: any MolocoSDK.MolocoAd) {

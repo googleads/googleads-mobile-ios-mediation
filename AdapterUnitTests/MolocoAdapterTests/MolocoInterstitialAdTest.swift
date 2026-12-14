@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import AdapterUnitTestKit
+import GoogleMobileAds
 import MolocoSDK
 import XCTest
 
@@ -114,6 +115,48 @@ final class MolocoInterstitialAdTest: XCTestCase {
     adEventDelegate.interstitialAd?.present(from: UIViewController())
     MolocoTestUtils.flushMainThread(self)
 
+    XCTAssertEqual(adEventDelegate.willPresentFullScreenViewInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)
+    XCTAssertEqual(adEventDelegate.didDismissFullScreenViewInvokeCount, 1)
+  }
+
+  func testInterstitialRepeatedLoadSuccess_invokesCompletionOnceAndPreservesEventDelegate() throws {
+    let molocoInterstitialFactory = FakeMolocoInterstitialFactory(
+      loadError: nil, isReadyToBeShown: true, showShallSucceed: true)
+    let adapter = MolocoMediationAdapter(
+      molocoInterstitialFactory: molocoInterstitialFactory)
+    let mediationAdConfig = AUTKMediationInterstitialAdConfiguration()
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = [MolocoConstants.adUnitIdKey: adUnitID]
+    mediationAdConfig.credentials = credentials
+    mediationAdConfig.bidResponse = bidResponse
+    let adEventDelegate = AUTKMediationInterstitialAdEventDelegate()
+    var loadedAd: MediationInterstitialAd?
+    var completionInvokeCount = 0
+    let loadExpectation = expectation(description: "Interstitial ad loaded.")
+    adapter.loadInterstitial(for: mediationAdConfig) { ad, error in
+      completionInvokeCount += 1
+      guard completionInvokeCount == 1 else {
+        // Mimic GMA SDK returning nil on duplicate completion invocations.
+        return nil
+      }
+      XCTAssertNotNil(ad)
+      XCTAssertNil(error)
+      loadedAd = ad
+      loadExpectation.fulfill()
+      return adEventDelegate
+    }
+    wait(for: [loadExpectation], timeout: AUTKExpectationTimeout)
+    let fakeInterstitial = try XCTUnwrap(molocoInterstitialFactory.getCreatedMolocoInterstital())
+    let interstitialAd = try XCTUnwrap(loadedAd)
+    let viewController = UIViewController()
+
+    fakeInterstitial.interstitialDelegate?.didLoad(ad: fakeInterstitial)
+    interstitialAd.present(from: viewController)
+    MolocoTestUtils.flushMainThread(self)
+
+    XCTAssertEqual(completionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.willPresentFullScreenViewInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1)
     XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1)
