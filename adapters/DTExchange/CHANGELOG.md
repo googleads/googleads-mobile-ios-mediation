@@ -1,6 +1,6 @@
 ## DT Exchange iOS Mediation Adapter Changelog
 
-#### Next Version
+#### Version 8.5.4.0 (In progress)
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could overwrite the ad event delegate with `nil`.
 
