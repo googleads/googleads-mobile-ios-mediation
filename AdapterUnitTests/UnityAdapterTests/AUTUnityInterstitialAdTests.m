@@ -1,6 +1,7 @@
 #import "GADMediationAdapterUnity.h"
 
 #import <AdapterUnitTestKit/AUTKAdConfiguration.h>
+#import <AdapterUnitTestKit/AUTKConstants.h>
 #import <AdapterUnitTestKit/AUTKMediationInterstitialAdLoadAssertions.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
 #import <OCMock/OCMock.h>
@@ -276,6 +277,60 @@
   XCTAssertEqual(delegate.reportClickInvokeCount, 0);
   [adapterDelegate unityAdsShowClick:AUTUnityPlacementID];
   XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+}
+
+- (void)testInterstitialRepeatedAdLoadedPreservesEventDelegate {
+  __block __unsafe_unretained id<UnityAdsLoadDelegate, UnityAdsShowDelegate> adapterDelegate = nil;
+  OCMStub(OCMClassMethod([self.unityAdsClassMock load:AUTUnityPlacementID
+                                              options:OCMOCK_ANY
+                                         loadDelegate:OCMOCK_ANY]))
+      .andDo(^(NSInvocation *invocation) {
+        [invocation getArgument:&adapterDelegate atIndex:4];
+        [adapterDelegate unityAdsAdLoaded:AUTUnityPlacementID];
+      });
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings =
+      @{GADMAdapterUnityGameID : AUTUnityGameID, GADMAdapterUnityPlacementID : AUTUnityPlacementID};
+  AUTKMediationInterstitialAdConfiguration *configuration =
+      [[AUTKMediationInterstitialAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  XCTestExpectation *expectation =
+      [[XCTestExpectation alloc] initWithDescription:@"Load an interstitial ad."];
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate =
+      [[AUTKMediationInterstitialAdEventDelegate alloc] init];
+  __block NSInteger completionHandlerInvokeCount = 0;
+  [self.adapter
+      loadInterstitialForAdConfiguration:configuration
+                       completionHandler:^id<GADMediationInterstitialAdEventDelegate> _Nullable(
+                           id<GADMediationInterstitialAd> _Nullable ad, NSError *_Nullable error) {
+                         completionHandlerInvokeCount++;
+                         XCTAssertNotNil(ad);
+                         XCTAssertNil(error);
+                         if (completionHandlerInvokeCount == 1) {
+                           eventDelegate.interstitialAd = ad;
+                           [expectation fulfill];
+                           return eventDelegate;
+                         }
+                         return nil;
+                       }];
+  XCTWaiterResult result = [XCTWaiter waitForExpectations:@[ expectation ]
+                                                  timeout:AUTKExpectationTimeout];
+  XCTAssertEqual(result, XCTWaiterResultCompleted);
+  UIViewController *presentViewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the Unity Ads SDK.
+  [adapterDelegate unityAdsAdLoaded:AUTUnityPlacementID];
+  [eventDelegate.interstitialAd presentFromViewController:presentViewController];
+  [adapterDelegate unityAdsShowStart:AUTUnityPlacementID];
+  [adapterDelegate unityAdsShowClick:AUTUnityPlacementID];
+  [adapterDelegate unityAdsShowComplete:AUTUnityPlacementID
+                        withFinishState:kUnityShowCompletionStateCompleted];
+
+  XCTAssertEqual(completionHandlerInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
 @end

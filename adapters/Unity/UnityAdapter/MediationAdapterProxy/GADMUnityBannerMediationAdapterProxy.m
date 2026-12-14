@@ -38,6 +38,19 @@
   return self;
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    self.eventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark UADSBannerViewDelegate
 
 - (void)bannerViewDidLoad:(UADSBannerView *)bannerView {
@@ -54,15 +67,15 @@
                            NSStringFromCGSize(bannerView.size)];
       NSError *error =
           GADMAdapterUnityErrorWithCodeAndDescription(GADMAdapterUnityErrorSizeMismatch, errorMsg);
-      self.loadCompletionHandler(ad, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:ad error:error];
       return;
     }
   }
-  self.eventDelegate = self.loadCompletionHandler(ad, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:ad error:nil];
 }
 
 - (void)bannerViewDidError:(UADSBannerView *)bannerView error:(UADSBannerError *)error {
-  self.loadCompletionHandler(self.ad, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:self.ad error:error];
 }
 
 @end

@@ -1,6 +1,7 @@
 #import "GADMediationAdapterUnity.h"
 
 #import <AdapterUnitTestKit/AUTKAdConfiguration.h>
+#import <AdapterUnitTestKit/AUTKConstants.h>
 #import <AdapterUnitTestKit/AUTKMediationBannerAdLoadAssertions.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
 #import <OCMock/OCMock.h>
@@ -282,6 +283,56 @@
 
   // Verify leave application delegate callback does not crash.
   [bannerView.delegate bannerViewDidLeaveApplication:bannerView];
+}
+
+- (void)testBannerRepeatedDidLoadPreservesEventDelegate {
+  UADSBannerView *bannerView =
+      OCMPartialMock([[UADSBannerView alloc] initWithPlacementId:AUTUnityPlacementID
+                                                            size:GADAdSizeBanner.size]);
+  OCMStub([OCMClassMock([UADSBannerView class]) alloc]).andReturn(bannerView);
+  OCMStub([bannerView initWithPlacementId:AUTUnityPlacementID size:GADAdSizeBanner.size])
+      .andReturn(bannerView);
+  OCMStub([bannerView loadWithOptions:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    [bannerView.delegate bannerViewDidLoad:bannerView];
+  });
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings =
+      @{GADMAdapterUnityGameID : AUTUnityGameID, GADMAdapterUnityPlacementID : AUTUnityPlacementID};
+  AUTKMediationBannerAdConfiguration *configuration =
+      [[AUTKMediationBannerAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  configuration.adSize = GADAdSizeBanner;
+  XCTestExpectation *expectation =
+      [[XCTestExpectation alloc] initWithDescription:@"Load a banner ad."];
+  AUTKMediationBannerAdEventDelegate *eventDelegate =
+      [[AUTKMediationBannerAdEventDelegate alloc] init];
+  __block NSInteger completionHandlerInvokeCount = 0;
+  [self.adapter
+      loadBannerForAdConfiguration:configuration
+                 completionHandler:^id<GADMediationBannerAdEventDelegate> _Nullable(
+                     id<GADMediationBannerAd> _Nullable ad, NSError *_Nullable error) {
+                   completionHandlerInvokeCount++;
+                   XCTAssertNotNil(ad);
+                   XCTAssertNil(error);
+                   if (completionHandlerInvokeCount == 1) {
+                     eventDelegate.bannerAd = ad;
+                     [expectation fulfill];
+                     return eventDelegate;
+                   }
+                   return nil;
+                 }];
+  XCTWaiterResult result = [XCTWaiter waitForExpectations:@[ expectation ]
+                                                  timeout:AUTKExpectationTimeout];
+  XCTAssertEqual(result, XCTWaiterResultCompleted);
+
+  // Simulate a duplicate load-success callback from the Unity Ads SDK.
+  [bannerView.delegate bannerViewDidLoad:bannerView];
+  [bannerView.delegate bannerViewDidShow:bannerView];
+  [bannerView.delegate bannerViewDidClick:bannerView];
+
+  XCTAssertEqual(completionHandlerInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
 @end

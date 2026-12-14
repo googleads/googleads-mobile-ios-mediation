@@ -33,17 +33,30 @@
   return self;
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    self.eventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark UnityAdsLoadDelegate
 
 - (void)unityAdsAdFailedToLoad:(nonnull NSString *)placementId
                      withError:(UnityAdsLoadError)loadError
                    withMessage:(nonnull NSString *)message {
-  self.loadCompletionHandler(
-      self.ad, GADMAdapterUnitySDKErrorWithUnityAdsLoadErrorAndMessage(loadError, message));
+  NSError *error = GADMAdapterUnitySDKErrorWithUnityAdsLoadErrorAndMessage(loadError, message);
+  [self callLoadCompletionHandlerIfNeededWithAd:self.ad error:error];
 }
 
 - (void)unityAdsAdLoaded:(nonnull NSString *)placementId {
-  self.eventDelegate = self.loadCompletionHandler(self.ad, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self.ad error:nil];
 }
 
 @end
