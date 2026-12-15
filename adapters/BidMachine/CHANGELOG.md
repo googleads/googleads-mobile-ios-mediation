@@ -3,10 +3,15 @@
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 
-#### Version 4.0.0.0 (In progress)
+#### [Version 4.0.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/bidmachine/BidMachineAdapter-4.0.0.0.zip)
 - Updated the minimum iOS version to `15.0`.
 - Added support for adaptive banner sizes and native ad star rating and advertiser assets.
 - Added error code `109` (`bidMachineSDKNotInitialized`) and deprecated error codes `104`, `106`, `107`, and `108`.
+- Verified compatibility with BidMachine SDK version 4.0.0.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.11.0.
+- BidMachine SDK version 4.0.0.
 
 #### [Version 3.8.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/bidmachine/BidMachineAdapter-3.8.2.0.zip)
 - Verified compatibility with BidMachine SDK version 3.8.2.
