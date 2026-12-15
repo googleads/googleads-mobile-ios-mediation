@@ -13640,7 +13640,7 @@
 			repositoryURL = "https://github.com/vervegroup/hybid-ios-spm-sdk.git";
 			requirement = {
 				kind = exactVersion;
-				version = 3.10.0;
+				version = 3.10.1;
 			};
 		};
 		70E0D8902C47A8AF00241981 /* XCRemoteSwiftPackageReference "adsurge-adn-ios" */ = {
