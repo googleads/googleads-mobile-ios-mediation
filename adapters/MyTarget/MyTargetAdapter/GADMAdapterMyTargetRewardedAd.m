@@ -16,8 +16,6 @@
 
 #import <MyTargetSDK/MyTargetSDK.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterMyTargetConstants.h"
 #import "GADMAdapterMyTargetExtras.h"
 #import "GADMAdapterMyTargetUtils.h"
@@ -47,25 +45,7 @@
           completionHandler:(nonnull GADMediationRewardedLoadCompletionHandler)completionHandler {
   self = [super init];
   if (self) {
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-
-    _completionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-        _Nullable id<GADMediationRewardedAd> ad, NSError *_Nullable error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationRewardedAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(ad, error);
-      }
-
-      originalCompletionHandler = nil;
-      return delegate;
-    };
-
+    _completionHandler = completionHandler;
     _adConfiguration = adConfiguration;
   }
   return self;
@@ -86,7 +66,7 @@
   if (slotId <= 0) {
     NSError *error = GADMAdapterMyTargetErrorWithCodeAndDescription(
         GADMAdapterMyTargetErrorInvalidServerParameters, @"Slot ID cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -109,12 +89,32 @@
   [_rewardedAd showWithController:viewController];
 }
 
+- (nullable GADMediationRewardedLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationRewardedLoadCompletionHandler completionHandler = _completionHandler;
+    _completionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nonnull NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - MTRGRewardedAdDelegate
 
 - (void)onLoadWithRewardedAd:(nonnull MTRGRewardedAd *)rewardedAd {
   MTRGLogInfo();
+  GADMediationRewardedLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
+
   _isRewardedAdLoaded = YES;
-  _adEventDelegate = _completionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)onLoadFailedWithError:(nonnull NSError *)error
@@ -123,7 +123,7 @@
   MTRGLogError(error.localizedDescription);
   NSError *adapterError = GADMAdapterMyTargetErrorWithCodeAndDescription(
       GADMAdapterMyTargetErrorNoFill, error.localizedDescription);
-  _completionHandler(nil, adapterError);
+  [self callLoadCompletionHandlerIfNeededWithError:adapterError];
 }
 
 - (void)onClickWithRewardedAd:(nonnull MTRGRewardedAd *)rewardedAd {

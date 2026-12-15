@@ -270,6 +270,18 @@ static NSUInteger AUTSlotID = 12345;
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedOnLoadPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *eventDelegate =
+      [self loadBannerAdWithAdSize:GADAdSizeBanner extras:nil];
+
+  [_adViewMock.delegate onLoadWithAdView:_adViewMock];
+  [_adViewMock.delegate onAdShowWithAdView:_adViewMock];
+  [_adViewMock.delegate onAdClickWithAdView:_adViewMock];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
 - (void)testNilSlotIDFailure {
   GADMediationAdapterMyTarget *adapter = [[GADMediationAdapterMyTarget alloc] init];
   GADMediationBannerAdConfiguration *bannerAdConfiguration =

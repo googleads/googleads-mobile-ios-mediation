@@ -16,8 +16,6 @@
 
 #import <MyTargetSDK/MyTargetSDK.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterMyTargetConstants.h"
 #import "GADMAdapterMyTargetExtraAssets.h"
 #import "GADMAdapterMyTargetExtras.h"
@@ -63,25 +61,7 @@
           completionHandler:(nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   self = [super init];
   if (self) {
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-
-    _completionHandler = ^id<GADMediationNativeAdEventDelegate>(
-        _Nullable id<GADMediationNativeAd> ad, NSError *_Nullable error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationNativeAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(ad, error);
-      }
-
-      originalCompletionHandler = nil;
-      return delegate;
-    };
-
+    _completionHandler = completionHandler;
     _adConfiguration = adConfiguration;
   }
   return self;
@@ -103,7 +83,7 @@
   if (slotID <= 0) {
     NSError *error = GADMAdapterMyTargetErrorWithCodeAndDescription(
         GADMAdapterMyTargetErrorInvalidServerParameters, @"Slot ID cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -276,6 +256,21 @@
   [_nativeAd unregisterView];
 }
 
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationNativeLoadCompletionHandler completionHandler = _completionHandler;
+    _completionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nonnull NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - MTRGNativeAdDelegate
 
 - (void)onLoadWithNativePromoBanner:(MTRGNativePromoBanner *)promoBanner
@@ -285,14 +280,19 @@
   if (![self validateLoadedPromoBanner:promoBanner]) {
     NSError *error = GADMAdapterMyTargetErrorWithCodeAndDescription(
         GADMAdapterMyTargetErrorMissingNativeAssets, @"Missing required native ad assets.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
+    return;
+  }
+
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
     return;
   }
 
   _promoBanner = promoBanner;
   _nativeAd = nativeAd;
   _mediaAdView = [MTRGNativeViewsFactory createMediaAdView];
-  _adEventDelegate = _completionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)onLoadFailedWithError:(NSError *)error nativeAd:(MTRGNativeAd *)nativeAd {
@@ -301,7 +301,7 @@
 
   NSError *noFillError = GADMAdapterMyTargetErrorWithCodeAndDescription(
       GADMAdapterMyTargetErrorNoFill, error.localizedDescription);
-  _completionHandler(nil, noFillError);
+  [self callLoadCompletionHandlerIfNeededWithError:noFillError];
 }
 
 - (void)onAdShowWithNativeAd:(nonnull MTRGNativeAd *)nativeAd {

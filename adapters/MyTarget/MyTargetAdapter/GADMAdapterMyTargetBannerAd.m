@@ -16,8 +16,6 @@
 
 #import <MyTargetSDK/MyTargetSDK.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterMyTargetConstants.h"
 #import "GADMAdapterMyTargetExtras.h"
 #import "GADMAdapterMyTargetUtils.h"
@@ -44,25 +42,7 @@
           completionHandler:(nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
   self = [super init];
   if (self) {
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-
-    _completionHandler = ^id<GADMediationBannerAdEventDelegate>(
-        _Nullable id<GADMediationBannerAd> ad, NSError *_Nullable error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationBannerAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(ad, error);
-      }
-
-      originalCompletionHandler = nil;
-      return delegate;
-    };
-
+    _completionHandler = completionHandler;
     _adConfiguration = adConfiguration;
   }
   return self;
@@ -83,7 +63,7 @@
   if (slotId <= 0) {
     NSError *error = GADMAdapterMyTargetErrorWithCodeAndDescription(
         GADMAdapterMyTargetErrorInvalidServerParameters, @"Slot ID cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -91,7 +71,7 @@
   NSError *error = nil;
   MTRGAdSize *mytargetAdSize = GADMAdapterMyTargetSizeFromRequestedSize(adSize, &error);
   if (error) {
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
   CGFloat width = mytargetAdSize.size.width;
@@ -109,6 +89,19 @@
   [_adView load];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _completionHandler;
+    _completionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - GADMediationBannerAd
 
 - (UIView *)view {
@@ -120,7 +113,7 @@
 - (void)onLoadWithAdView:(MTRGAdView *)adView;
 {
   MTRGLogInfo();
-  _adEventDelegate = _completionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)onLoadFailedWithError:(NSError *)error adView:(MTRGAdView *)adView {
@@ -128,7 +121,7 @@
   MTRGLogError(error.localizedDescription);
   NSError *noFillError = GADMAdapterMyTargetErrorWithCodeAndDescription(
       GADMAdapterMyTargetErrorNoFill, error.localizedDescription);
-  _completionHandler(nil, noFillError);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:noFillError];
 }
 
 - (void)onAdShowWithAdView:(MTRGAdView *)adView {

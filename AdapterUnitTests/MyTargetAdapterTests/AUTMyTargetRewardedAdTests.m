@@ -275,6 +275,29 @@ static NSUInteger AUTSlotID = 12345;
   XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
 }
 
+- (void)testRewardedRepeatedOnLoadPreservesEventDelegate {
+  MTRGRewardedAd *rewardedAd = [[MTRGRewardedAd alloc] initWithSlotId:AUTSlotID];
+  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadRewardedAd:rewardedAd extras:nil];
+  UIViewController *viewController = [[UIViewController alloc] init];
+  OCMExpect([_rewardedAdMock showWithController:viewController]);
+  MTRGReward *reward = [[MTRGReward alloc] init];
+
+  [_rewardedAdMock.delegate onLoadWithRewardedAd:_rewardedAdMock];
+  [eventDelegate.rewardedAd presentFromViewController:viewController];
+  [_rewardedAdMock.delegate onDisplayWithRewardedAd:_rewardedAdMock];
+  [_rewardedAdMock.delegate onClickWithRewardedAd:_rewardedAdMock];
+  [_rewardedAdMock.delegate onReward:reward rewardedAd:_rewardedAdMock];
+  [_rewardedAdMock.delegate onCloseWithRewardedAd:_rewardedAdMock];
+
+  OCMVerifyAll((id)_rewardedAdMock);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testNilSlotIDFailure {
   GADMediationAdapterMyTarget *adapter = [[GADMediationAdapterMyTarget alloc] init];
   GADMediationRewardedAdConfiguration *rewardedAdConfiguration =

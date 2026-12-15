@@ -16,8 +16,6 @@
 
 #import <MyTargetSDK/MyTargetSDK.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterMyTargetConstants.h"
 #import "GADMAdapterMyTargetExtras.h"
 #import "GADMAdapterMyTargetUtils.h"
@@ -47,25 +45,7 @@ BOOL _isInterstitialAdLoaded;
               (nonnull GADMediationInterstitialLoadCompletionHandler)completionHandler {
   self = [super init];
   if (self) {
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-
-    _completionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-        _Nullable id<GADMediationInterstitialAd> ad, NSError *_Nullable error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(ad, error);
-      }
-
-      originalCompletionHandler = nil;
-      return delegate;
-    };
-
+    _completionHandler = completionHandler;
     _adConfiguration = adConfiguration;
   }
   return self;
@@ -86,7 +66,7 @@ BOOL _isInterstitialAdLoaded;
   if (slotId <= 0) {
     NSError *error = GADMAdapterMyTargetErrorWithCodeAndDescription(
         GADMAdapterMyTargetErrorInvalidServerParameters, @"Slot ID cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -108,12 +88,34 @@ BOOL _isInterstitialAdLoaded;
   [_interstitialAd showWithController:viewController];
 }
 
+- (nullable GADMediationInterstitialLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationInterstitialLoadCompletionHandler completionHandler = _completionHandler;
+    _completionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nonnull NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler =
+      [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - MTRGInterstitialAdDelegate
 
 - (void)onLoadWithInterstitialAd:(nonnull MTRGInterstitialAd *)interstitialAd {
   MTRGLogInfo();
+  GADMediationInterstitialLoadCompletionHandler completionHandler =
+      [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
+
   _isInterstitialAdLoaded = YES;
-  _adEventDelegate = _completionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)onLoadFailedWithError:(NSError *)error interstitialAd:(MTRGInterstitialAd *)interstitialAd {
@@ -121,7 +123,7 @@ BOOL _isInterstitialAdLoaded;
   MTRGLogError(error.localizedDescription);
   NSError *noFillError = GADMAdapterMyTargetErrorWithCodeAndDescription(
       GADMAdapterMyTargetErrorNoFill, error.localizedDescription);
-  _completionHandler(nil, noFillError);
+  [self callLoadCompletionHandlerIfNeededWithError:noFillError];
 }
 
 - (void)onDisplayWithInterstitialAd:(nonnull MTRGInterstitialAd *)interstitialAd {

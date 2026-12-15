@@ -635,6 +635,45 @@ static NSUInteger AUTSlotID = 12345;
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testNativeRepeatedOnLoadPreservesEventDelegate {
+  MTRGNativePromoBanner *promoBanner = [[MTRGNativePromoBanner alloc] init];
+  MTRGNativeAd *nativeAd = [[MTRGNativeAd alloc] initWithSlotId:AUTSlotID];
+  MTRGImageData *imageDataMock = OCMPartialMock([[MTRGImageData alloc] init]);
+  OCMStub([imageDataMock image]).andReturn([[UIImage alloc] init]);
+  AUTKMediationNativeAdEventDelegate *eventDelegate =
+      [self loadNativeAdWithPromoBanner:promoBanner
+                               nativeAd:nativeAd
+                        shouldLoadImage:YES
+                              imageData:imageDataMock];
+  id<GADMediatedUnifiedNativeAd> unifiedNativeAd = eventDelegate.nativeAd;
+  UIView *initialMediaView = unifiedNativeAd.mediaView;
+  MTRGNativePromoBanner *duplicatePromoBanner =
+      [self mockPromoBanner:[[MTRGNativePromoBanner alloc] init]
+                      title:@"duplicateHeadline"
+            descriptionText:@"body"
+                    ctaText:@"callToAction"
+                     domain:@"advertiser"
+                       icon:imageDataMock
+                      image:imageDataMock
+                     rating:@(3)
+           advertisingLabel:@"advertisingLabel"
+            ageRestrictions:@"ageRestrictions"
+                   category:@"category"
+                subcategory:@"subcategory"
+                      votes:3];
+
+  [_nativeAdMock.delegate onLoadWithNativePromoBanner:duplicatePromoBanner nativeAd:_nativeAdMock];
+  [_nativeAdMock.delegate onAdShowWithNativeAd:_nativeAdMock];
+  [_nativeAdMock.delegate onAdClickWithNativeAd:_nativeAdMock];
+  [_nativeAdMock.delegate onDismissModalWithNativeAd:_nativeAdMock];
+
+  XCTAssertEqual(unifiedNativeAd.mediaView, initialMediaView);
+  XCTAssertEqualObjects(unifiedNativeAd.headline, @"headline");
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testOnLeaveApplicationWithNativeAd {
   MTRGNativePromoBanner *promoBanner = [[MTRGNativePromoBanner alloc] init];
   MTRGNativeAd *nativeAd = [[MTRGNativeAd alloc] initWithSlotId:AUTSlotID];

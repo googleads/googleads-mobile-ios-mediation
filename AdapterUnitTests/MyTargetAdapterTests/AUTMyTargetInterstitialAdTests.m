@@ -242,6 +242,24 @@ static NSUInteger AUTSlotID = 12345;
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testInterstitialRepeatedOnLoadPreservesEventDelegate {
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate = [self loadInterstitialAdWithExtras:nil];
+  UIViewController *viewController = [[UIViewController alloc] init];
+  OCMExpect([_interstitialAdMock showWithController:viewController]);
+
+  [_interstitialAdMock.delegate onLoadWithInterstitialAd:_interstitialAdMock];
+  [eventDelegate.interstitialAd presentFromViewController:viewController];
+  [_interstitialAdMock.delegate onDisplayWithInterstitialAd:_interstitialAdMock];
+  [_interstitialAdMock.delegate onClickWithInterstitialAd:_interstitialAdMock];
+  [_interstitialAdMock.delegate onCloseWithInterstitialAd:_interstitialAdMock];
+
+  OCMVerifyAll((id)_interstitialAdMock);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testLeaveApplication {
   // Leave application is no op. Invoking to make sure it doesn't crash the app.
   AUTKMediationInterstitialAdEventDelegate *eventDelegate = [self loadInterstitialAdWithExtras:nil];

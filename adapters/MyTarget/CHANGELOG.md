@@ -1,5 +1,8 @@
 ## myTarget iOS Mediation Adapter Changelog
 
+#### Next Version
+- Fixed an issue where repeated ad load callbacks from the myTarget SDK could overwrite the ad event delegate with `nil`.
+
 #### [Version 5.49.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/mytarget/MyTargetAdapter-5.49.0.0.zip)
 - Verified compatibility with myTarget SDK version 5.49.0.
 
