@@ -1095,7 +1095,7 @@
 			repositoryURL = "https://github.com/imobile/MaioSDK-v2-iOS.git";
 			requirement = {
 				kind = exactVersion;
-				version = 2.2.3;
+				version = 2.2.4;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
