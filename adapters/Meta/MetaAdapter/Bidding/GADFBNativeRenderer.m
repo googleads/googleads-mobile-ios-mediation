@@ -182,6 +182,10 @@ static void GADFBInitializeClassReferences(void) {
   return nil;
 }
 
+- (BOOL)handlesUserClicks {
+  return YES;
+}
+
 - (BOOL)handlesUserImpressions {
   return YES;
 }

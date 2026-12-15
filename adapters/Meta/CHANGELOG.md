@@ -2,6 +2,7 @@
 
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+- Fixed an issue where the `nativeAdDidRecordClick:` delegate callback was not invoked for native ads.
 
 #### [Version 6.22.1.0](https://dl.google.com/googleadmobadssdk/mediation/ios/meta/MetaAdapter-6.22.1.0.zip)
 - Verified compatibility with Meta Audience Network SDK 6.22.1.
