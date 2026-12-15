@@ -175,6 +175,24 @@ AUTKMediationBannerAdConfiguration *_Nonnull AUTGADMediationBannerAdConfiguratio
   XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedDidLoadPreservesEventDelegate {
+  OCMStub([(FBAdView *)_mockFBAdView loadAdWithBidPayload:AUTKBannerBidResponse])
+      .andDo(^(NSInvocation *invocation) {
+        FBAdView *ad = (FBAdView *)invocation.target;
+        [self->_bannerAdDelegate adViewDidLoad:ad];
+      });
+  AUTKMediationBannerAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadBannerAd(_adapter, AUTGADMediationBannerAdConfiguration());
+
+  // Simulate a duplicate load-success callback from the Meta SDK before impression and click.
+  [_bannerAdDelegate adViewDidLoad:(FBAdView *)_mockFBAdView];
+  [_bannerAdDelegate adViewWillLogImpression:(FBAdView *)_mockFBAdView];
+  [_bannerAdDelegate adViewDidClick:(FBAdView *)_mockFBAdView];
+
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+}
+
 - (void)testViewControllerForPresentingModalView {
   AUTKMediationBannerAdConfiguration *configuration = AUTGADMediationBannerAdConfiguration();
   UIViewController *expectedViewController = configuration.topViewController;

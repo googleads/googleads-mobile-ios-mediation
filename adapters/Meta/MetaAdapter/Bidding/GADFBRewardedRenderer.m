@@ -17,7 +17,6 @@
 #import <AdSupport/AdSupport.h>
 #import <FBAudienceNetwork/FBAudienceNetwork.h>
 
-#include <stdatomic.h>
 #import "GADFBUtils.h"
 #import "GADMAdapterFacebookConstants.h"
 #import "GADMediationAdapterFacebook.h"
@@ -45,21 +44,7 @@
                        completionHandler:
                            (nonnull GADMediationRewardedLoadCompletionHandler)completionHandler {
   // Store the ad config and completion handler for later use.
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      _Nullable id<GADMediationRewardedAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   NSString *placementID =
       [GADMediationAdapterFacebook getPlacementIDFromCredentials:adConfiguration.credentials];
@@ -67,7 +52,7 @@
   if (!placementID) {
     NSError *error =
         GADFBErrorWithCodeAndDescription(GADFBErrorInvalidRequest, @"Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -77,7 +62,7 @@
     NSString *description = [NSString
         stringWithFormat:@"%@ failed to initialize.", NSStringFromClass([FBRewardedVideoAd class])];
     NSError *error = GADFBErrorWithCodeAndDescription(GADFBErrorAdObjectNil, description);
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -101,10 +86,23 @@
   return FBAdExperienceTypeRewarded;
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark FBRewardedVideoAdDelegate
 
 - (void)rewardedVideoAdDidLoad:(FBRewardedVideoAd *)rewardedVideoAd {
-  _adEventDelegate = _adLoadCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)rewardedVideoAd:(FBRewardedVideoAd *)rewardedVideoAd didFailWithError:(NSError *)error {
@@ -114,7 +112,7 @@
     [_adEventDelegate didFailToPresentWithError:error];
     return;
   }
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)rewardedVideoAdDidClick:(FBRewardedVideoAd *)rewardedVideoAd {

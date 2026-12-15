@@ -180,6 +180,31 @@ AUTKMediationAppOpenAdConfiguration *_Nonnull AUTGADMediationAppOpenAdConfigurat
       [(FBInterstitialAd *)_mockFBInterstitialAdClass showAdFromRootViewController:viewController]);
 }
 
+- (void)testAppOpenRepeatedDidLoadPreservesEventDelegate {
+  OCMStub(
+      [(FBInterstitialAd *)_mockFBInterstitialAdClass loadAdWithBidPayload:AUTKAppOpenBidResponse])
+      .andDo(^(NSInvocation *invocation) {
+        FBInterstitialAd *ad = (FBInterstitialAd *)invocation.target;
+        [self->_interstitialAdDelegate interstitialAdDidLoad:ad];
+      });
+  OCMStub(
+      [(FBInterstitialAd *)_mockFBInterstitialAdClass showAdFromRootViewController:[OCMArg any]])
+      .andReturn(YES);
+  AUTKMediationAppOpenAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadAppOpenAd(_adapter, AUTGADMediationAppOpenAdConfiguration());
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the Meta SDK before presenting and dismissing.
+  [(id<FBInterstitialAdDelegate>)_interstitialAdDelegate
+      interstitialAdDidLoad:(FBInterstitialAd *)_mockFBInterstitialAdClass];
+  [delegate.appOpenAd presentFromViewController:viewController];
+  [(id<FBInterstitialAdDelegate>)_interstitialAdDelegate
+      interstitialAdDidClose:(FBInterstitialAd *)_mockFBInterstitialAdClass];
+
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testAppOpenPresentFromViewControllerFailure {
   OCMStub(
       [(FBInterstitialAd *)_mockFBInterstitialAdClass loadAdWithBidPayload:AUTKAppOpenBidResponse])

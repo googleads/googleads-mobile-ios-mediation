@@ -17,7 +17,6 @@
 #import <AdSupport/AdSupport.h>
 #import <FBAudienceNetwork/FBAudienceNetwork.h>
 
-#include <stdatomic.h>
 #import "GADFBUtils.h"
 #import "GADMAdapterFacebookConstants.h"
 #import "GADMediationAdapterFacebook.h"
@@ -44,21 +43,7 @@
                            completionHandler:(nonnull GADMediationInterstitialLoadCompletionHandler)
                                                  completionHandler {
   // Store the completion handler for later use.
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      _Nullable id<GADMediationInterstitialAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   // -[FBInterstitialAd initWithPlacementID:adSize:rootViewController:] throws an
   // NSInvalidArgumentException if the placement ID is nil.
@@ -66,7 +51,7 @@
   if (!placementID) {
     NSError *error =
         GADFBErrorWithCodeAndDescription(GADFBErrorInvalidRequest, @"Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -83,10 +68,23 @@
   [_interstitialAd loadAdWithBidPayload:adConfiguration.bidResponse];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark FBInterstitialAdDelegate
 
 - (void)interstitialAdDidLoad:(FBInterstitialAd *)interstitialAd {
-  _adEventDelegate = _adLoadCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)interstitialAd:(FBInterstitialAd *)interstitialAd didFailWithError:(NSError *)error {
@@ -96,7 +94,7 @@
     [_adEventDelegate didFailToPresentWithError:error];
     return;
   }
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)interstitialAdWillLogImpression:(FBInterstitialAd *)interstitialAd {

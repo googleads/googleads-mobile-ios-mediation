@@ -525,6 +525,57 @@ AUTKMediationNativeAdConfiguration *_Nonnull AUTMediationNativeAdConfiguration()
   XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testNativeAdRepeatedDidLoadPreservesEventDelegate {
+  OCMStub([_mockFBNativeAd headline]).andReturn(@"headline");
+  OCMStub([(FBNativeAd *)_mockFBNativeAd loadAdWithBidPayload:AUTKNativeBidResponse])
+      .andDo(^(NSInvocation *invocation) {
+        FBNativeAd *ad = (FBNativeAd *)invocation.target;
+        [self->_nativeAdDelegate nativeAdDidLoad:ad];
+      });
+  AUTKMediationNativeAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadNativeAd(_adapter, AUTMediationNativeAdConfiguration());
+  id duplicateNativeAd = OCMClassMock([FBNativeAd class]);
+  OCMStub([duplicateNativeAd headline]).andReturn(@"duplicate");
+  OCMReject([_mockFBNativeAd unregisterView]);
+  OCMReject([_mockMediaView setDelegate:[OCMArg any]]);
+
+  // Simulate a duplicate load-success callback from the Meta SDK before impression and click.
+  [self->_nativeAdDelegate nativeAdDidLoad:duplicateNativeAd];
+  [self->_nativeAdDelegate nativeAdWillLogImpression:_mockFBNativeAd];
+  [self->_nativeAdDelegate nativeAdDidClick:_mockFBNativeAd];
+
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqualObjects(delegate.nativeAd.headline, @"headline");
+  OCMVerifyAll(_mockFBNativeAd);
+  OCMVerifyAll(_mockMediaView);
+}
+
+- (void)testNativeBannerAdRepeatedDidLoadPreservesEventDelegate {
+  _shouldReturnNativeBannerAd = YES;
+  OCMStub([_mockFBNativeBannerAd headline]).andReturn(@"headline");
+  OCMStub([(FBNativeBannerAd *)_mockFBNativeBannerAd loadAdWithBidPayload:AUTKNativeBidResponse])
+      .andDo(^(NSInvocation *invocation) {
+        FBNativeBannerAd *ad = (FBNativeBannerAd *)invocation.target;
+        [self->_nativeAdDelegate nativeBannerAdDidLoad:ad];
+      });
+  AUTKMediationNativeAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadNativeAd(_adapter, AUTMediationNativeAdConfiguration());
+  id duplicateNativeBannerAd = OCMClassMock([FBNativeBannerAd class]);
+  OCMStub([duplicateNativeBannerAd headline]).andReturn(@"duplicate");
+  OCMReject([_mockFBNativeBannerAd unregisterView]);
+
+  // Simulate a duplicate load-success callback from the Meta SDK before impression and click.
+  [self->_nativeAdDelegate nativeBannerAdDidLoad:duplicateNativeBannerAd];
+  [self->_nativeAdDelegate nativeBannerAdWillLogImpression:_mockFBNativeBannerAd];
+  [self->_nativeAdDelegate nativeBannerAdDidClick:_mockFBNativeBannerAd];
+
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqualObjects(delegate.nativeAd.headline, @"headline");
+  OCMVerifyAll(_mockFBNativeBannerAd);
+}
+
 #pragma mark - Native Ad Video playback delegate methods
 
 - (void)testNativeAdMediaPlay {

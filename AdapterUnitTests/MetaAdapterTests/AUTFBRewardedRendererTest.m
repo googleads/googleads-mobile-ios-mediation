@@ -206,6 +206,41 @@ AUTKMediationRewardedAdConfiguration *_Nonnull AUTGADMediationRewardedAdConfigur
       showAdFromRootViewController:viewController]);
 }
 
+- (void)testRewardedRepeatedDidLoadPreservesEventDelegate {
+  OCMExpect([_mockFBRewardedVideoAdClass
+      setAdExperienceConfig:[OCMArg checkWithBlock:^BOOL(id obj) {
+        FBAdExperienceConfig *config = (FBAdExperienceConfig *)obj;
+        return [config.adExperienceType isEqualToString:FBAdExperienceTypeRewarded];
+      }]]);
+  OCMStub([(FBRewardedVideoAd *)_mockFBRewardedVideoAdClass
+              loadAdWithBidPayload:AUTKRewardedBidResponse])
+      .andDo(^(NSInvocation *invocation) {
+        FBRewardedVideoAd *ad = (FBRewardedVideoAd *)invocation.target;
+        [self->_rewardedVideoAdDelegate rewardedVideoAdDidLoad:ad];
+      });
+  OCMStub(
+      [(FBRewardedVideoAd *)_mockFBRewardedVideoAdClass showAdFromRootViewController:[OCMArg any]])
+      .andReturn(YES);
+  AUTKMediationRewardedAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadRewardedAd(_adapter, AUTGADMediationRewardedAdConfiguration());
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the Meta SDK before presenting and completing.
+  [(id<FBRewardedVideoAdDelegate>)_rewardedVideoAdDelegate
+      rewardedVideoAdDidLoad:(FBRewardedVideoAd *)_mockFBRewardedVideoAdClass];
+  [delegate.rewardedAd presentFromViewController:viewController];
+  [(id<FBRewardedVideoAdDelegate>)_rewardedVideoAdDelegate
+      rewardedVideoAdDidClose:(FBRewardedVideoAd *)_mockFBRewardedVideoAdClass];
+  [(id<FBRewardedVideoAdDelegate>)_rewardedVideoAdDelegate
+      rewardedVideoAdVideoComplete:(FBRewardedVideoAd *)_mockFBRewardedVideoAdClass];
+
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(delegate.didRewardUserInvokeCount, 1);
+}
+
 - (void)testRewardedPresentFromViewControllerFailure {
   OCMExpect([_mockFBRewardedVideoAdClass
       setAdExperienceConfig:[OCMArg checkWithBlock:^BOOL(id obj) {

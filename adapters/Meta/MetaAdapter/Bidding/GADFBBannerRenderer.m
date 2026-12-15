@@ -15,7 +15,6 @@
 #import "GADFBBannerRenderer.h"
 #import <AdSupport/AdSupport.h>
 #import <FBAudienceNetwork/FBAudienceNetwork.h>
-#include <stdatomic.h>
 #import "GADFBUtils.h"
 #import "GADMAdapterFacebookConstants.h"
 #import "GADMediationAdapterFacebook.h"
@@ -46,21 +45,7 @@
                      completionHandler:
                          (nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
   _adConfig = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationBannerAdEventDelegate>(
-      _Nullable id<GADMediationBannerAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   _finalBannerSize = adConfiguration.adSize.size;
 
@@ -70,7 +55,7 @@
   if (!placementID) {
     NSError *error =
         GADFBErrorWithCodeAndDescription(GADFBErrorInvalidRequest, @"Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -80,7 +65,7 @@
   if (!rootViewController) {
     NSError *error = GADFBErrorWithCodeAndDescription(GADFBErrorRootViewControllerNil,
                                                       @"Root view controller cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -92,7 +77,7 @@
                                             error:&error];
 
   if (error) {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -106,20 +91,40 @@
   [_adView loadAdWithBidPayload:adConfiguration.bidResponse];
 }
 
+- (nullable GADMediationBannerLoadCompletionHandler)takeLoadCompletionHandler {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+  return completionHandler;
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark FBAdViewDelegate
 
 - (void)adViewDidLoad:(FBAdView *)adView {
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
   if (!CGSizeEqualToSize(_finalBannerSize, CGSizeZero)) {
     CGRect frame = adView.frame;
     frame.size = _finalBannerSize;
     adView.frame = frame;
     _finalBannerSize = CGSizeZero;
   }
-  _adEventDelegate = _adLoadCompletionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)adView:(FBAdView *)adView didFailWithError:(NSError *)error {
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithError:error];
 }
 
 - (void)adViewDidClick:(FBAdView *)adView {

@@ -73,27 +73,13 @@ static void GADFBInitializeClassReferences(void) {
                            (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   GADFBInitializeClassReferences();
   // Store the ad config and completion handler for later use.
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationNativeAdEventDelegate>(
-      _Nullable id<GADMediationNativeAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   NSString *placementID = adConfiguration.credentials.settings[GADMAdapterFacebookBiddingPubID];
   if (!placementID) {
     NSError *error =
         GADFBErrorWithCodeAndDescription(GADFBErrorInvalidRequest, @"Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -274,9 +260,29 @@ static void GADFBInitializeClassReferences(void) {
   [self nativeAdBaseWillLogImpression:nativeBannerAd];
 }
 
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  GADMediationNativeLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+  return completionHandler;
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - Common delegate methods
 
 - (void)nativeAdBaseDidLoad:(FBNativeAdBase *)nativeAd {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
   GADFBInitializeClassReferences();
   if (_nativeAd) {
     [_nativeAd unregisterView];
@@ -286,7 +292,7 @@ static void GADFBInitializeClassReferences(void) {
     _mediaView = [[FBMediaView alloc] init];
     _mediaView.delegate = self;
   }
-  _adEventDelegate = _adLoadCompletionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)nativeAdBaseDidClick:(FBNativeAdBase *)nativeAd {
@@ -294,7 +300,7 @@ static void GADFBInitializeClassReferences(void) {
 }
 
 - (void)nativeAdBase:(FBNativeAdBase *)nativeAd didFailWithError:(NSError *)error {
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithError:error];
 }
 
 - (void)nativeAdBaseWillLogImpression:(FBNativeAdBase *)nativeAd {
