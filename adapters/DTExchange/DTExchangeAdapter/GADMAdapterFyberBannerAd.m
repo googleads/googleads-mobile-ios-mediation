@@ -72,7 +72,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
 
@@ -106,7 +106,7 @@
       NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
           GADMAdapterFyberErrorInvalidServerParameters, @"Missing or Invalid Spot ID.");
       GADMAdapterFyberLog(@"%@", error.localizedDescription);
-      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+      [self callLoadCompletionHandlerIfNeededWithError:error];
       return;
     }
 
@@ -139,7 +139,7 @@
 
       if (error) {
         GADMAdapterFyberLog(@"Failed to load banner ad: %@", error.localizedDescription);
-        [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+        [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
         return;
       }
 
@@ -160,12 +160,18 @@
           NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
               GADMAdapterFyberErrorBannerSizeMismatch, errorMessage);
           GADMAdapterFyberLog(@"%@", error.localizedDescription);
-          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
       }
 
-      [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
+      GADMediationBannerLoadCompletionHandler completionHandler =
+          [strongSelf takeLoadCompletionHandler];
+      if (!completionHandler) {
+        return;
+      }
+
+      strongSelf->_delegate = completionHandler(strongSelf, nil);
       UIView *view = strongSelf->_viewUnitController.adView;
       if (view.superview) {
         view.translatesAutoresizingMaskIntoConstraints = NO;
@@ -216,16 +222,18 @@
   }
 }
 
-- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
-                                          error:(nullable NSError *)error {
-  GADMediationBannerLoadCompletionHandler completionHandler;
+- (nullable GADMediationBannerLoadCompletionHandler)takeLoadCompletionHandler {
   @synchronized(self) {
-    completionHandler = _loadCompletionHandler;
+    GADMediationBannerLoadCompletionHandler completionHandler = _loadCompletionHandler;
     _loadCompletionHandler = nil;
+    return completionHandler;
   }
+}
 
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
   if (completionHandler) {
-    _delegate = completionHandler(ad, error);
+    completionHandler(nil, error);
   }
 }
 

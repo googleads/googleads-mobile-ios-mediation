@@ -2,7 +2,7 @@
 
 #### Version 8.5.4.0 (In progress)
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
-- Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could overwrite the ad event delegate with `nil`.
+- Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could overwrite the ad event delegate with `nil`, replace native ad assets, or add duplicate banner layout constraints.
 
 #### [Version 8.5.3.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.3.0.zip)
 - Verified compatibility with DT Exchange SDK version 8.5.3.

@@ -67,7 +67,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
 
@@ -105,29 +105,36 @@
                      }
 
                      if (!error) {
+                       GADMediationNativeLoadCompletionHandler completionHandler =
+                           [strongSelf takeLoadCompletionHandler];
+                       if (!completionHandler) {
+                         return;
+                       }
                        strongSelf->_nativeAdAssets = nativeAdAssets;
-                       [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
+                       strongSelf->_delegate = completionHandler(strongSelf, nil);
                      } else {
                        if (error) {
                          GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                                              error.localizedDescription);
-                         [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+                         [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
                          return;
                        }
                      }
                    }];
 }
 
-- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationNativeAd>)ad
-                                          error:(nullable NSError *)error {
-  GADMediationNativeLoadCompletionHandler completionHandler;
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
   @synchronized(self) {
-    completionHandler = _loadCompletionHandler;
+    GADMediationNativeLoadCompletionHandler completionHandler = _loadCompletionHandler;
     _loadCompletionHandler = nil;
+    return completionHandler;
   }
+}
 
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
   if (completionHandler) {
-    _delegate = completionHandler(ad, error);
+    completionHandler(nil, error);
   }
 }
 
