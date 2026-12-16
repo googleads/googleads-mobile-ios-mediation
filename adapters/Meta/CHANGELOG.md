@@ -1,6 +1,6 @@
 ## Meta Audience Network iOS Mediation Adapter Changelog
 
-#### Next Version
+#### Version 6.22.1.1 (In progress)
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Fixed an issue where the `nativeAdDidRecordClick:` delegate callback was not invoked for native ads.
 - Fixed an issue where repeated ad load callbacks from the Meta Audience Network SDK could overwrite the ad event delegate with `nil`.
