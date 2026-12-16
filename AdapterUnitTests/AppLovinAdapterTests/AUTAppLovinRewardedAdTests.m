@@ -110,6 +110,21 @@
   [self loadAd];
 }
 
+- (void)testRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationRewardedAdEventDelegate *delegate = [self loadAd];
+  id duplicateAdMock = OCMClassMock([ALAd class]);
+
+  [_adLoader adService:_serviceMock didLoadAd:duplicateAdMock];
+  [_adLoader ad:OCMOCK_ANY wasDisplayedIn:OCMOCK_ANY];
+  [_adLoader ad:OCMOCK_ANY wasClickedIn:OCMOCK_ANY];
+  [_adLoader ad:OCMOCK_ANY wasHiddenIn:OCMOCK_ANY];
+
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testLoadFailureIfUserIsTaggedAsChild {
   GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment = @YES;
   AUTKMediationRewardedAdConfiguration *config =

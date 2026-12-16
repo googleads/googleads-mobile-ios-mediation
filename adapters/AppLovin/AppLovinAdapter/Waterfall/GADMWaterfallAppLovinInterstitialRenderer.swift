@@ -25,6 +25,8 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
 
   private let adConfiguration: MediationInterstitialAdConfiguration
   private var adLoadCompletionHandler: GADMediationInterstitialLoadCompletionHandler?
+  private let adLoadCompletionQueue = DispatchQueue(
+    label: "com.google.mediationInterstitialAdLoadCompletionQueue")
   // These properties are accessed inside the non-isolated present(from:) method.
   // Although marked nonisolated(unsafe), they are safe because they are only set
   // during initialization/loading and read during presentation.
@@ -47,11 +49,8 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
       loadAlreadyStarted = true
     #endif
 
-    var completionHandlerCalled = false
-    adLoadCompletionHandler = { [weak self] ad, error in
-      if completionHandlerCalled { return nil }
-      completionHandlerCalled = true
-      return completion(ad, error)
+    adLoadCompletionQueue.sync {
+      adLoadCompletionHandler = completion
     }
 
     guard let sharedALSdk = ALSdk.shared() as ALSdk? else {
@@ -59,7 +58,7 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -70,7 +69,7 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
         withCode: GADMAdapterAppLovinErrorCode.invalidServerParameters,
         description: errorString
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -84,7 +83,7 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
         description:
           "Can't request a second ad for the same zone identifier without showing the first ad."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -115,23 +114,33 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
     interstitial?.show(interstitialAd)
   }
 
+  private func takeAdLoadCompletionHandler() -> GADMediationInterstitialLoadCompletionHandler? {
+    adLoadCompletionQueue.sync {
+      let completionHandler = adLoadCompletionHandler
+      adLoadCompletionHandler = nil
+      return completionHandler
+    }
+  }
+
   // MARK: - Ad Lifecycle Events
   fileprivate func loadedAd(_ ad: ALAd) {
+    GADMAdapterAppLovinUtils.log("Interstitial did load ad: \(ad)")
+    guard let adLoadCompletionHandler = takeAdLoadCompletionHandler() else { return }
     let isMultipleAdsEnabled = GADMAdapterAppLovinUtils.isMultipleAdsLoadingEnabled()
     if isMultipleAdsEnabled {
       GADMAdapterAppLovinMediationManager.sharedInstance.removeInterstitialZoneIdentifier(
         zoneIdentifier ?? "")
     }
-    GADMAdapterAppLovinUtils.log("Interstitial did load ad: \(ad)")
     interstitialAd = ad
-    delegate = adLoadCompletionHandler?(self, nil)
+    delegate = adLoadCompletionHandler(self, nil)
   }
 
   fileprivate func failedToLoadAdWithError(_ code: Int32) {
+    guard let adLoadCompletionHandler = takeAdLoadCompletionHandler() else { return }
     GADMAdapterAppLovinMediationManager.sharedInstance.removeInterstitialZoneIdentifier(
       zoneIdentifier ?? "")
     let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
-    _ = adLoadCompletionHandler?(nil, error)
+    _ = adLoadCompletionHandler(nil, error)
   }
 
   fileprivate func displayedAd(_ ad: ALAd) {

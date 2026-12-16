@@ -26,6 +26,10 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
   /// Callback object to notify the Google Mobile Ads SDK if ad rendering succeeded or failed.
   @objc public var adLoadCompletionHandler: GADMediationInterstitialLoadCompletionHandler?
 
+  /// Queue to synchronize taking and clearing `adLoadCompletionHandler`.
+  private let adLoadCompletionQueue = DispatchQueue(
+    label: "com.google.mediationInterstitialAdLoadCompletionQueue")
+
   /// Delegate to notify the Google Mobile Ads SDK of interstitial presentation events.
   @objc public weak var delegate: MediationInterstitialAdEventDelegate?
 
@@ -43,24 +47,16 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
     completionHandler: @escaping GADMediationInterstitialLoadCompletionHandler
   ) {
     self.adConfiguration = adConfiguration
+    self.adLoadCompletionHandler = completionHandler
     super.init()
+  }
 
-    // Store the completion handler for later use.
-    var completionHandlerCalled = false
-    var originalCompletionHandler: GADMediationInterstitialLoadCompletionHandler? =
-      completionHandler
-
-    self.adLoadCompletionHandler = { ad, error in
-      if completionHandlerCalled {
-        return nil
-      }
-      completionHandlerCalled = true
-      var delegate: MediationInterstitialAdEventDelegate?
-      if let handler = originalCompletionHandler {
-        delegate = handler(ad, error)
-      }
-      originalCompletionHandler = nil
-      return delegate
+  /// Atomically retrieves and clears `adLoadCompletionHandler` so it is invoked at most once.
+  func takeAdLoadCompletionHandler() -> GADMediationInterstitialLoadCompletionHandler? {
+    adLoadCompletionQueue.sync {
+      let completionHandler = adLoadCompletionHandler
+      adLoadCompletionHandler = nil
+      return completionHandler
     }
   }
 
@@ -71,7 +67,7 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
         withCode: .appLovinSDKNotInitialized,
         description: "Failed to retrieve ALSdk shared instance."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -91,7 +87,7 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
         withCode: .invalidServerParameters,
         description: "Bid response is missing for RTB ad."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 

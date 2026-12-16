@@ -38,7 +38,9 @@ public final class GADMAppLovinRewardedDelegate: NSObject, @preconcurrency ALAdL
   // MARK: - Ad Load Delegate
   public func adService(_ adService: ALAdService, didLoad ad: ALAd) {
     GADMAdapterAppLovinUtils.log("Rewarded ad did load ad: \(ad)")
-    guard let parentRenderer else { return }
+    guard let parentRenderer,
+      let adLoadCompletionHandler = parentRenderer.takeAdLoadCompletionHandler()
+    else { return }
     parentRenderer.ad = ad
 
     let isMultipleAdsEnabled = GADMAdapterAppLovinUtils.isMultipleAdsLoadingEnabled()
@@ -47,17 +49,17 @@ public final class GADMAppLovinRewardedDelegate: NSObject, @preconcurrency ALAdL
         parentRenderer.zoneIdentifier ?? "")
     }
 
-    parentRenderer.delegate = parentRenderer.adLoadCompletionHandler?(parentRenderer, nil)
+    parentRenderer.delegate = adLoadCompletionHandler(parentRenderer, nil)
   }
 
   public func adService(_ adService: ALAdService, didFailToLoadAdWithError code: Int32) {
-    guard let parentRenderer else { return }
+    guard let parentRenderer,
+      let adLoadCompletionHandler = parentRenderer.takeAdLoadCompletionHandler()
+    else { return }
     GADMAdapterAppLovinMediationManager.sharedInstance.removeRewardedZoneIdentifier(
       parentRenderer.zoneIdentifier ?? "")
-    if let adLoadCompletionHandler = parentRenderer.adLoadCompletionHandler {
-      let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
-      _ = adLoadCompletionHandler(nil, error)
-    }
+    let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
+    _ = adLoadCompletionHandler(nil, error)
   }
 
   // MARK: - Ad Display Delegate

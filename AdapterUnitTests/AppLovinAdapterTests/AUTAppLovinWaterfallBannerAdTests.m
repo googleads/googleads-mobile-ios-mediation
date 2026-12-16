@@ -183,6 +183,17 @@ static NSString *const kZoneId = @"1234567890123456";
   [self loadAdWithSize:GADAdSizeLeaderboard appLovinAdSize:ALAdSize.leader zoneID:kZoneId];
 }
 
+- (void)testRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *delegate = [self loadAdAndAssertLoadSuccess];
+
+  [_appLovinDelegate adService:_serviceMock didLoadAd:_adMock];
+  [_appLovinDelegate ad:_adMock wasDisplayedIn:_appLovinAdViewMock];
+  [_appLovinDelegate ad:_adMock wasClickedIn:_appLovinAdViewMock];
+
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+}
+
 - (void)testLoadFailureIfAppLovinFailsToLoad {
   AUTKMediationBannerAdConfiguration *config = [[AUTKMediationBannerAdConfiguration alloc] init];
   AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];

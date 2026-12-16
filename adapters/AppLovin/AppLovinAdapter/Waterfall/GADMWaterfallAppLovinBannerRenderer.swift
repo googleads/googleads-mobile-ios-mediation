@@ -23,6 +23,8 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
 
   private let adConfiguration: MediationBannerAdConfiguration
   private var adLoadCompletionHandler: GADMediationBannerLoadCompletionHandler?
+  private let adLoadCompletionQueue = DispatchQueue(
+    label: "com.google.mediationBannerAdLoadCompletionQueue")
   private var zoneIdentifier: String?
   /// The loaded AppLovin banner ad view. This backing property is marked `nonisolated(unsafe)`
   /// so that it can be safely returned from the SDK's non-isolated `view` computed property.
@@ -51,11 +53,8 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
       loadAlreadyStarted = true
     #endif
 
-    var completionHandlerCalled = false
-    adLoadCompletionHandler = { ad, error in
-      if completionHandlerCalled { return nil }
-      completionHandlerCalled = true
-      return completion(ad, error)
+    adLoadCompletionQueue.sync {
+      adLoadCompletionHandler = completion
     }
 
     guard let sharedALSdk = ALSdk.shared() as ALSdk? else {
@@ -63,7 +62,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -74,7 +73,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
         withCode: GADMAdapterAppLovinErrorCode.invalidServerParameters,
         description: errorString
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -91,7 +90,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
         withCode: GADMAdapterAppLovinErrorCode.bannerSizeMismatch,
         description: errorMessage
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -121,18 +120,28 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
     return (adView as UIView?) ?? dummyView
   }
 
+  private func takeAdLoadCompletionHandler() -> GADMediationBannerLoadCompletionHandler? {
+    adLoadCompletionQueue.sync {
+      let completionHandler = adLoadCompletionHandler
+      adLoadCompletionHandler = nil
+      return completionHandler
+    }
+  }
+
   // MARK: - Ad Lifecycle Events
   /// These events are expected to be invoked by AppLovin's delegate (i.e.
   /// GADMWaterfallAppLovinBannerDelegate).
   fileprivate func loadedAd(_ ad: ALAd) {
     GADMAdapterAppLovinUtils.log("Banner did load ad: \(ad)")
+    guard let adLoadCompletionHandler = takeAdLoadCompletionHandler() else { return }
     adView?.render(ad)
-    delegate = adLoadCompletionHandler?(self, nil)
+    delegate = adLoadCompletionHandler(self, nil)
   }
 
   fileprivate func failedToLoadAdWithError(_ code: Int32) {
+    guard let adLoadCompletionHandler = takeAdLoadCompletionHandler() else { return }
     let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
-    _ = adLoadCompletionHandler?(nil, error)
+    _ = adLoadCompletionHandler(nil, error)
   }
 
   fileprivate func displayedAdInView(_ view: UIView) {

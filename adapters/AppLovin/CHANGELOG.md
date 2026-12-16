@@ -3,6 +3,7 @@
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Added an initialization check during signal collection to return an error if the AppLovin SDK is not initialized.
+- Fixed an issue where repeated ad load callbacks from the AppLovin SDK could overwrite the ad event delegate with `nil`.
 
 #### [Version 13.7.1.0](https://dl.google.com/googleadmobadssdk/mediation/ios/applovin/AppLovinAdapter-13.7.1.0.zip)
 - Verified compatibility with AppLovin SDK 13.7.1.

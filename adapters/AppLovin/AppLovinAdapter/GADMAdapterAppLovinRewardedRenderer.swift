@@ -27,6 +27,10 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
   /// Callback object to notify the Google Mobile Ads SDK if ad rendering succeeded or failed.
   @objc public var adLoadCompletionHandler: GADMediationRewardedLoadCompletionHandler?
 
+  /// Queue to synchronize taking and clearing `adLoadCompletionHandler`.
+  private let adLoadCompletionQueue = DispatchQueue(
+    label: "com.google.mediationRewardedAdLoadCompletionQueue")
+
   /// Delegate to notify the Google Mobile Ads SDK of rewarded presentation events.
   // These properties are accessed inside the non-isolated present(from:) method.
   // Although marked nonisolated(unsafe), they are safe because they are only set/mutated
@@ -55,16 +59,19 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
     completionHandler: @escaping GADMediationRewardedLoadCompletionHandler
   ) {
     self.adConfiguration = adConfiguration
+    self.adLoadCompletionHandler = completionHandler
     self.settings = (adConfiguration.credentials.settings as? [String: Any]) ?? [:]
     self.zoneIdentifier = GADMAdapterAppLovinUtils.zoneIdentifier(
       forAdConfiguration: adConfiguration)
     super.init()
+  }
 
-    var completionHandlerCalled = false
-    adLoadCompletionHandler = { [weak self] ad, error in
-      if completionHandlerCalled { return nil }
-      completionHandlerCalled = true
-      return completionHandler(ad, error)
+  /// Atomically retrieves and clears `adLoadCompletionHandler` so it is invoked at most once.
+  func takeAdLoadCompletionHandler() -> GADMediationRewardedLoadCompletionHandler? {
+    adLoadCompletionQueue.sync {
+      let completionHandler = adLoadCompletionHandler
+      adLoadCompletionHandler = nil
+      return completionHandler
     }
   }
 
@@ -75,7 +82,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
     sharedALSdk.settings.isMuted = MobileAds.shared.isApplicationMuted
@@ -100,7 +107,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
         withCode: GADMAdapterAppLovinErrorCode.invalidServerParameters,
         description: errorString
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 
@@ -111,7 +118,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
         description:
           "Can't request a second ad for the same zone identifier without showing the first ad."
       )
-      _ = adLoadCompletionHandler?(nil, error)
+      _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
 

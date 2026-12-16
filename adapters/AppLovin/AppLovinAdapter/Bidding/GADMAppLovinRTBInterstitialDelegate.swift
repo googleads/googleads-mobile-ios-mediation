@@ -38,19 +38,19 @@ public final class GADMAppLovinRTBInterstitialDelegate: NSObject, @preconcurrenc
   @objc public func adService(_ adService: ALAdService, didLoad ad: ALAd) {
     GADMAdapterAppLovinUtils.log("Interstitial did load ad: \(ad)")
 
-    guard let parentRenderer else { return }
+    guard let parentRenderer,
+      let adLoadCompletionHandler = parentRenderer.takeAdLoadCompletionHandler()
+    else { return }
     parentRenderer.ad = ad
-    if let adLoadCompletionHandler = parentRenderer.adLoadCompletionHandler {
-      parentRenderer.delegate = adLoadCompletionHandler(parentRenderer, nil)
-    }
+    parentRenderer.delegate = adLoadCompletionHandler(parentRenderer, nil)
   }
 
   @objc public func adService(_ adService: ALAdService, didFailToLoadAdWithError code: Int32) {
-    guard let parentRenderer else { return }
-    if let adLoadCompletionHandler = parentRenderer.adLoadCompletionHandler {
-      let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
-      _ = adLoadCompletionHandler(nil, error)
-    }
+    guard let parentRenderer,
+      let adLoadCompletionHandler = parentRenderer.takeAdLoadCompletionHandler()
+    else { return }
+    let error = GADMAdapterAppLovinUtils.sdkError(withCode: Int(code))
+    _ = adLoadCompletionHandler(nil, error)
   }
 
   // MARK: - Ad Display Delegate

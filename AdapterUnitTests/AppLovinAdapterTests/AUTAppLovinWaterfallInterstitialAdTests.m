@@ -150,6 +150,20 @@ static NSString *const kZoneId = @"1234567890123456";
   [self loadAdWithZoneID:kZoneId];
 }
 
+- (void)testRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationInterstitialAdEventDelegate *delegate = [self loadAd];
+
+  [_appLovinDelegate adService:_serviceMock didLoadAd:_adMock];
+  [_appLovinDelegate ad:_adMock wasDisplayedIn:OCMOCK_ANY];
+  [_appLovinDelegate ad:_adMock wasClickedIn:OCMOCK_ANY];
+  [_appLovinDelegate ad:_adMock wasHiddenIn:OCMOCK_ANY];
+
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testLoadFailureIfAppLovinFailsToLoad {
   AUTKMediationInterstitialAdConfiguration *config =
       [[AUTKMediationInterstitialAdConfiguration alloc] init];
