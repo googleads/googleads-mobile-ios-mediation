@@ -16,8 +16,6 @@
 
 #import <ImobileSdkAds.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterIMobileConstants.h"
 #import "GADMAdapterIMobileUtils.h"
 #import "GADMediationAdapterIMobile.h"
@@ -59,24 +57,7 @@
 
 - (void)loadNativeAdWithCompletionHandler:
     (GADMediationNativeLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalAdLoadHandler = [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler =
-      ^id<GADMediationNativeAdEventDelegate>(id<GADMediationNativeAd> nativeAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(nativeAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *publisherID = _adConfiguration.credentials.settings[GADMAdapterIMobilePublisherIdKey];
   if (!publisherID.length) {
@@ -84,7 +65,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -94,7 +75,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -104,7 +85,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -120,9 +101,29 @@
                         Delegate:self];
 }
 
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationNativeLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nonnull NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - IMobileSdkAdsDelegate
 
 - (void)onNativeAdDataReciveCompleted:(NSString *)spotId nativeArray:(NSArray<id> *)nativeArray {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
+
   // Check ad data.
   if (nativeArray.count == 0) {
     NSString *errorMessage =
@@ -130,7 +131,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorEmptyNativeAdArray, errorMessage);
-    _loadCompletionHandler(nil, error);
+    completionHandler(nil, error);
     return;
   }
 
@@ -139,9 +140,19 @@
 
   // Get ad image.
   GADMAdapterIMobileUnifiedNativeAd *__weak weakSelf = self;
+  __block GADMediationNativeLoadCompletionHandler imageCompletionHandler = completionHandler;
   [iMobileNativeAd getAdImageCompleteHandler:^(UIImage *_Nullable image) {
     GADMAdapterIMobileUnifiedNativeAd *strongSelf = weakSelf;
     if (!strongSelf) {
+      return;
+    }
+
+    GADMediationNativeLoadCompletionHandler localCompletionHandler;
+    @synchronized(strongSelf) {
+      localCompletionHandler = imageCompletionHandler;
+      imageCompletionHandler = nil;
+    }
+    if (!localCompletionHandler) {
       return;
     }
 
@@ -150,24 +161,29 @@
       GADMAdapterIMobileLog(@"%@", errorMessage);
       NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
           GADMAdapterIMobileErrorNativeAssetsDownloadFailed, errorMessage);
-      strongSelf->_loadCompletionHandler(nil, error);
+      localCompletionHandler(nil, error);
       return;
     }
 
     strongSelf->_adImage = [[GADNativeAdImage alloc] initWithImage:image];
     strongSelf->_adImageView = [[UIImageView alloc] initWithImage:image];
 
-    strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+    strongSelf->_delegate = localCompletionHandler(strongSelf, nil);
   }];
 }
 
 - (void)imobileSdkAdsSpot:(NSString *)spotId didFailWithValue:(ImobileSdkAdsFailResult)value {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
+
   _iMobileNativeAdView = nil;
   NSString *errorMessage =
       [NSString stringWithFormat:@"Failed to get an ad for Spot ID: %@", spotId];
   GADMAdapterIMobileLog(@"%@", errorMessage);
   NSError *error = GADMAdapterIMobileErrorWithFailResultAndDescription(value, errorMessage);
-  _loadCompletionHandler(nil, error);
+  completionHandler(nil, error);
 }
 
 #pragma mark - GADMediatedUnifiedNativeAd

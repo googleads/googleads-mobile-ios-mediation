@@ -46,6 +46,9 @@ static NSString *const kAUTAdvertiser = @"Test Sponsored";
 
   /// Test image used for native ad assets.
   UIImage *_testImage;
+
+  /// Delegate passed to getNativeAdData:View:Params:Delegate:.
+  __block id<IMobileSdkAdsDelegate> _nativeAdDelegate;
 }
 
 - (void)setUp {
@@ -58,6 +61,7 @@ static NSString *const kAUTAdvertiser = @"Test Sponsored";
   _adapter = [[GADMediationAdapterIMobile alloc] init];
   _sdkMock = OCMClassMock([ImobileSdkAds class]);
   _nativeAdMock = OCMClassMock([ImobileSdkAdsNativeObject class]);
+  _nativeAdDelegate = nil;
 
   UIGraphicsImageRenderer *renderer =
       [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(100, 50)];
@@ -98,6 +102,7 @@ static NSString *const kAUTAdvertiser = @"Test Sponsored";
         __unsafe_unretained NSString *spotID = nil;
         [invocation getArgument:&spotID atIndex:2];
         [invocation getArgument:&delegate atIndex:5];
+        self->_nativeAdDelegate = delegate;
         [delegate onNativeAdDataReciveCompleted:spotID nativeArray:@[ self->_nativeAdMock ]];
       });
 
@@ -495,6 +500,24 @@ static NSString *const kAUTAdvertiser = @"Test Sponsored";
                                          viewController:[[UIViewController alloc] init]];
 
   OCMVerifyAll(_nativeAdMock);
+}
+
+- (void)testNativeAdRepeatedLoadCallbackPreservesEventDelegate {
+  AUTKMediationNativeAdEventDelegate *eventDelegate = [self loadNativeAd];
+  UIView *initialMediaView = eventDelegate.nativeAd.mediaView;
+  id duplicateNativeAdMock = OCMClassMock([ImobileSdkAdsNativeObject class]);
+  OCMStub([duplicateNativeAdMock getAdTitle]).andReturn(@"Duplicate Headline");
+  OCMReject([duplicateNativeAdMock getAdImageCompleteHandler:OCMOCK_ANY]);
+
+  // Simulate a duplicate load-success callback from the i-mobile SDK.
+  [_nativeAdDelegate onNativeAdDataReciveCompleted:kAUTSpotID
+                                       nativeArray:@[ duplicateNativeAdMock ]];
+
+  XCTAssertEqual([(NSObject *)eventDelegate.nativeAd valueForKey:@"_delegate"], eventDelegate);
+  XCTAssertEqualObjects(eventDelegate.nativeAd.headline, kAUTHeadline);
+  XCTAssertEqual(eventDelegate.nativeAd.mediaView, initialMediaView);
+  XCTAssertEqualObjects(eventDelegate.nativeAd.images[0].image, _testImage);
+  OCMVerifyAll(duplicateNativeAdMock);
 }
 
 @end

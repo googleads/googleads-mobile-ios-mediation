@@ -426,6 +426,23 @@ static NSString *const kAUTSpotID = @"test_spot_id";
   [self loadInterstitialAdWithSpotId:kAUTSpotID];
 }
 
+- (void)testInterstitialRepeatedDidReadyPreservesEventDelegate {
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate =
+      [self loadInterstitialAdWithSpotId:kAUTSpotID];
+  OCMStub(ClassMethod([_sdkMock showBySpotID:kAUTSpotID])).andReturn(YES);
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback followed by presentation and lifecycle callbacks.
+  [_managerDelegate imobileSdkAdsSpot:kAUTSpotID didReadyWithValue:IMOBILESDKADS_READY_AD];
+  [eventDelegate.interstitialAd presentFromViewController:viewController];
+  [_managerDelegate imobileSdkAdsSpotDidClick:kAUTSpotID];
+  [_managerDelegate imobileSdkAdsSpotDidClose:kAUTSpotID];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 #pragma mark - Manager Safety Tests
 
 - (void)testManagerDelegateCallbacksWithUnknownSpotIDDoNotCrash {

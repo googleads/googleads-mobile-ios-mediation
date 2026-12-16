@@ -383,4 +383,16 @@ static NSString *const kAUTSpotID = @"test_spot_id";
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedDidReadyPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAdWithSize:GADAdSizeBanner];
+
+  // Simulate a duplicate load-success callback followed by ad lifecycle callbacks.
+  [_spotDelegate imobileSdkAdsSpot:kAUTSpotID didReadyWithValue:IMOBILESDKADS_READY_AD];
+  [_spotDelegate imobileSdkAdsSpotDidShow:kAUTSpotID];
+  [_spotDelegate imobileSdkAdsSpotDidClick:kAUTSpotID];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
 @end

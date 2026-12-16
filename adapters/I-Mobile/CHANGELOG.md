@@ -1,5 +1,8 @@
 ## i-mobile iOS Mediation Adapter Changelog
 
+#### Next Version
+- Fixed an issue where repeated ad load callbacks from the i-mobile SDK could overwrite the ad event delegate with `nil`.
+
 #### [Version 2.3.4.8](https://dl.google.com/googleadmobadssdk/mediation/ios/imobile/IMobileAdapter-2.3.4.8.zip)
 - Updated the minimum iOS version to relax Google Mobile Ads SDK dependency to allow minor versions.
 

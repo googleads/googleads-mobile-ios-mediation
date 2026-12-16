@@ -16,8 +16,6 @@
 
 #import <ImobileSdkAds.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterIMobileConstants.h"
 #import "GADMAdapterIMobileManager.h"
 #import "GADMAdapterIMobileUtils.h"
@@ -51,25 +49,7 @@
 
 - (void)loadInterstitialAdWithCompletionHandler:
     (GADMediationInterstitialLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalAdLoadHandler =
-      [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      id<GADMediationInterstitialAd> interstitialAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(interstitialAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *publisherID = _adConfiguration.credentials.settings[GADMAdapterIMobilePublisherIdKey];
   if (!publisherID.length) {
@@ -77,7 +57,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -87,7 +67,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -97,7 +77,7 @@
     GADMAdapterIMobileLog(@"%@", errorMessage);
     NSError *error = GADMAdapterIMobileErrorWithCodeAndDescription(
         GADMAdapterIMobileErrorInvalidServerParameters, errorMessage);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -107,7 +87,20 @@
                                                                                    delegate:self];
   if (error) {
     GADMAdapterIMobileLog(@"%@", error.localizedDescription);
-    _loadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
   }
 }
 
@@ -130,7 +123,7 @@
 #pragma mark - IMobileSdkAdsDelegate
 
 - (void)imobileSdkAdsSpot:(NSString *)spotId didReadyWithValue:(ImobileSdkAdsReadyResult)value {
-  _delegate = _loadCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)imobileSdkAdsSpot:(NSString *)spotId didFailWithValue:(ImobileSdkAdsFailResult)value {
@@ -138,7 +131,7 @@
       [NSString stringWithFormat:@"Failed to get an ad for Spot ID: %@", spotId];
   GADMAdapterIMobileLog(@"%@", errorMessage);
   NSError *error = GADMAdapterIMobileErrorWithFailResultAndDescription(value, errorMessage);
-  _loadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)imobileSdkAdsSpotDidClick:(NSString *)spotId {
