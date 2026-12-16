@@ -16,8 +16,6 @@
 
 #import <UIKit/UIKit.h>
 
-#include <stdatomic.h>
-
 #import "GADMediationAdapterLineConstants.h"
 #import "GADMediationAdapterLineUtils.h"
 
@@ -43,22 +41,7 @@
   self = [super init];
   if (self) {
     _adConfiguration = adConfiguration;
-
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-    _interstitialAdLoadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-        id<GADMediationInterstitialAd> interstitialAd, NSError *error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(interstitialAd, error);
-      }
-      originalCompletionHandler = nil;
-      return delegate;
-    };
+    _interstitialAdLoadCompletionHandler = completionHandler;
   }
   return self;
 }
@@ -66,7 +49,7 @@
 - (void)loadAd {
   NSError *error = GADMediationAdapterLineRegisterFiveAd(@[ _adConfiguration.credentials ]);
   if (error) {
-    _interstitialAdLoadCompletionHandler(nil, error);
+    [self callCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -81,14 +64,14 @@
   NSError *error = nil;
   FADAdLoader *adLoader = GADMediationAdapterLineFADAdLoaderForRegisteredConfig(&error);
   if (error || !adLoader) {
-    _interstitialAdLoadCompletionHandler(nil, error);
+    [self callCompletionHandlerIfNeededWithError:error];
     return;
   }
 
   FADAdSlotConfig *slotConfig =
       GADMediationAdapterLineSlotConfig(_adConfiguration.credentials, &error);
   if (error || !slotConfig) {
-    _interstitialAdLoadCompletionHandler(nil, error);
+    [self callCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -110,7 +93,13 @@
                           adLoadError.code);
                       NSError *loadError =
                           GADMediationAdapterLineErrorWithFiveAdErrorCode(adLoadError.code);
-                      strongSelf->_interstitialAdLoadCompletionHandler(nil, loadError);
+                      [strongSelf callCompletionHandlerIfNeededWithError:loadError];
+                      return;
+                    }
+
+                    GADMediationInterstitialLoadCompletionHandler completionHandler =
+                        [strongSelf takeLoadCompletionHandler];
+                    if (!completionHandler) {
                       return;
                     }
 
@@ -119,8 +108,7 @@
                                                     strongSelf->_adConfiguration.extras)];
                     strongSelf->_interstitialAd = interstitialAd;
                     GADMediationAdapterLineLog(@"FiveAd SDK loaded an interstitial ad.");
-                    strongSelf->_interstitialAdEventDelegate =
-                        strongSelf->_interstitialAdLoadCompletionHandler(strongSelf, nil);
+                    strongSelf->_interstitialAdEventDelegate = completionHandler(strongSelf, nil);
                   }];
 }
 
@@ -128,7 +116,7 @@
   __block NSError *error;
   FADAdLoader *adLoader = GADMediationAdapterLineFADAdLoaderForRegisteredConfig(&error);
   if (error) {
-    _interstitialAdLoadCompletionHandler(nil, error);
+    [self callCompletionHandlerIfNeededWithError:error];
     return;
   }
   NSString *watermarkString =
@@ -150,7 +138,13 @@
                                                   @"interstitial ad. The FiveAd error code: %ld.",
                                                   adLoadError.code);
                        error = GADMediationAdapterLineErrorWithFiveAdErrorCode(adLoadError.code);
-                       strongSelf->_interstitialAdLoadCompletionHandler(nil, error);
+                       [strongSelf callCompletionHandlerIfNeededWithError:error];
+                       return;
+                     }
+
+                     GADMediationInterstitialLoadCompletionHandler completionHandler =
+                         [strongSelf takeLoadCompletionHandler];
+                     if (!completionHandler) {
                        return;
                      }
 
@@ -158,9 +152,25 @@
                      [interstitialAd enableSound:GADMediationAdapterLineShouldEnableAudio(
                                                      strongSelf->_adConfiguration.extras)];
                      strongSelf->_interstitialAd = interstitialAd;
-                     strongSelf->_interstitialAdEventDelegate =
-                         strongSelf->_interstitialAdLoadCompletionHandler(strongSelf, nil);
+                     strongSelf->_interstitialAdEventDelegate = completionHandler(strongSelf, nil);
                    }];
+}
+
+- (nullable GADMediationInterstitialLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationInterstitialLoadCompletionHandler completionHandler =
+        _interstitialAdLoadCompletionHandler;
+    _interstitialAdLoadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler =
+      [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
 }
 
 #pragma mark - GADMediationInterstitialAd

@@ -1,5 +1,8 @@
 ## LINE iOS Mediation Adapter Changelog
 
+#### Next Version
+- Fixed an issue where repeated ad load callbacks from the FiveAd SDK could overwrite the interstitial ad event delegate with `nil`.
+
 #### [Version 3.1.2.1](https://dl.google.com/googleadmobadssdk/mediation/ios/line/LineAdapter-3.1.2.1.zip)
 - Updated waterfall ad requests to set mediation name and adapter version metadata
   using `FADAdSlotConfig`.

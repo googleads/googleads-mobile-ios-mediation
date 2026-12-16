@@ -323,4 +323,67 @@ static NSString *const kTestApplicationID = @"123";
   [listener fiveInterstitialAdDidViewThrough:_interstitialMock];
 }
 
+- (void)testRepeatedLoadCallbackPreservesEventDelegate {
+  NSString *bidResponse = @"bidResponse";
+  NSString *watermark = @"watermark";
+  NSData *watermarkData = [watermark dataUsingEncoding:NSUTF8StringEncoding];
+  id bidData = OCMClassMock([FADBidData class]);
+  OCMStub([bidData alloc]).andReturn(bidData);
+  OCMStub([bidData initWithBidResponse:bidResponse withWatermark:watermark]).andReturn(bidData);
+  id adLoaderClassMock = OCMClassMock([FADAdLoader class]);
+  OCMStub(ClassMethod([adLoaderClassMock adLoaderForConfig:OCMOCK_ANY
+                                                  outError:[OCMArg anyObjectRef]]))
+      .andReturn(adLoaderClassMock);
+  __block void (^capturedLoadCallback)(FADInterstitial *_Nullable interstitialAd,
+                                       NSError *_Nullable adLoadError);
+  OCMExpect([adLoaderClassMock loadInterstitialAdWithBidData:bidData withLoadCallback:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(FADInterstitial *_Nullable interstitialAd,
+                                                      NSError *_Nullable adLoadError);
+        [invocation getArgument:&completionHandler atIndex:3];
+        capturedLoadCallback = [completionHandler copy];
+        completionHandler(self->_interstitialMock, nil);
+      });
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{
+    GADMediationAdapterLineCredentialKeyApplicationID : kTestApplicationID,
+    GADMediationAdapterLineCredentialKeyAdUnit : kTestSlotID
+  };
+  AUTKMediationInterstitialAdConfiguration *configuration =
+      [[AUTKMediationInterstitialAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  configuration.watermark = watermarkData;
+  configuration.bidResponse = bidResponse;
+  AUTKMediationInterstitialAdEventDelegate *delegate =
+      AUTKWaitAndAssertLoadInterstitialAd(_adapter, configuration);
+  UIViewController *viewController = [[UIViewController alloc] init];
+  id secondInterstitialMock = OCMClassMock([FADInterstitial class]);
+  OCMExpect([(FADInterstitial *)_interstitialMock showWithViewController:viewController]);
+  OCMReject([(FADInterstitial *)secondInterstitialMock setEventListener:OCMOCK_ANY]);
+  OCMReject([(FADInterstitial *)secondInterstitialMock enableSound:YES]);
+  OCMReject([(FADInterstitial *)secondInterstitialMock enableSound:NO]);
+  OCMReject([(FADInterstitial *)secondInterstitialMock showWithViewController:OCMOCK_ANY]);
+  id<GADMediationInterstitialAd> mediationInterstitialAd = delegate.interstitialAd;
+  id<FADInterstitialEventListener> listener =
+      (id<FADInterstitialEventListener>)mediationInterstitialAd;
+
+  // Simulate a duplicate load-success callback from the FiveAd SDK with a distinct ad.
+  capturedLoadCallback(secondInterstitialMock, nil);
+  [mediationInterstitialAd presentFromViewController:viewController];
+  [listener fiveInterstitialAdDidImpression:_interstitialMock];
+  [listener fiveInterstitialAdDidClick:_interstitialMock];
+  [listener fiveInterstitialAdFullScreenDidClose:_interstitialMock];
+
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+  OCMVerifyAll(_interstitialMock);
+  OCMVerifyAll(secondInterstitialMock);
+  OCMVerifyAll(adLoaderClassMock);
+  [secondInterstitialMock stopMocking];
+  [bidData stopMocking];
+  [adLoaderClassMock stopMocking];
+}
+
 @end
