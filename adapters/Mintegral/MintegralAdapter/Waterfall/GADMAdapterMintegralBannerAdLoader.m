@@ -19,7 +19,6 @@
 #import <MTGSDK/MTGSDK.h>
 #import <MTGSDKBanner/MTGBannerAdView.h>
 #import <MTGSDKBanner/MTGBannerAdViewDelegate.h>
-#include <stdatomic.h>
 
 @interface GADMAdapterMintegralBannerAdLoader () <MTGBannerAdViewDelegate>
 
@@ -39,21 +38,7 @@
 - (void)loadBannerAdForAdConfiguration:(nonnull GADMediationBannerAdConfiguration *)adConfiguration
                      completionHandler:
                          (nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationBannerAdEventDelegate>(
-      _Nullable id<GADMediationBannerAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   UIViewController *rootViewController = adConfiguration.topViewController;
   NSString *adUnitId = adConfiguration.credentials.settings[GADMAdapterMintegralAdUnitID];
@@ -61,7 +46,7 @@
   if (!adUnitId.length || !placementId.length) {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorInvalidServerParameters, @"Ad Unit ID or Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -69,7 +54,7 @@
   CGSize bannerSize = [GADMAdapterMintegralUtils bannerSizeFromAdConfiguration:adConfiguration
                                                                          error:&error];
   if (error) {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -82,17 +67,26 @@
   [_bannerAdView loadBannerAd];
 }
 
-#pragma mark - MTGBannerAdViewDelegate
-- (void)adViewLoadSuccess:(MTGBannerAdView *)adView {
-  if (_adLoadCompletionHandler) {
-    _adEventDelegate = _adLoadCompletionHandler(self, nil);
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
   }
 }
 
+#pragma mark - MTGBannerAdViewDelegate
+- (void)adViewLoadSuccess:(MTGBannerAdView *)adView {
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
+}
+
 - (void)adViewLoadFailedWithError:(NSError *)error adView:(MTGBannerAdView *)adView {
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, error);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)adViewWillLogImpression:(MTGBannerAdView *)adView {

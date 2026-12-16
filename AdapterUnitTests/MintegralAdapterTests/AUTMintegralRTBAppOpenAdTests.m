@@ -248,6 +248,28 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRepeatedPreloadSuccessPreservesEventDelegate {
+  UIWindow *keyWindow = [UIApplication sharedApplication].keyWindow;
+  OCMStub([_splashAdMock showBiddingADInKeyWindow:keyWindow customView:nil])
+      .andDo(^(NSInvocation *invocation) {
+        [self->_adLoader splashADShowSuccess:self->_splashAdMock];
+      });
+  OCMStub([_splashAdMock isBiddingADReadyToShow]).andReturn(YES);
+  AUTKMediationAppOpenAdEventDelegate *eventDelegate = [self loadRTBAppOpenAd];
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the Mintegral SDK.
+  [_adLoader splashADPreloadSuccess:_splashAdMock];
+  [_adLoader presentFromViewController:viewController];
+  [_adLoader splashADDidClick:_splashAdMock];
+  [_adLoader splashADDidClose:_splashAdMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testShowFailureForAdNotReadyToShow {
   OCMStub([_splashAdMock isBiddingADReadyToShow]).andReturn(NO);
   AUTKMediationAppOpenAdEventDelegate *eventDelegate = [self loadRTBAppOpenAd];

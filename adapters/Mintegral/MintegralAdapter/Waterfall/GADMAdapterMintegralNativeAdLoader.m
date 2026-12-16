@@ -21,8 +21,6 @@
 #import <MTGSDK/MTGNativeAdManager.h>
 #import <MTGSDK/MTGSDK.h>
 
-#include <stdatomic.h>
-
 @interface GADMAdapterMintegralNativeAdLoader () <MTGNativeAdManagerDelegate, MTGMediaViewDelegate>
 
 @end
@@ -63,21 +61,7 @@
                      completionHandler:
                          (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   _adConfiguration = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationNativeAdEventDelegate>(
-      _Nullable id<GADMediationNativeAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   UIViewController *rootViewController = adConfiguration.topViewController;
   NSString *adUnitId = adConfiguration.credentials.settings[GADMAdapterMintegralAdUnitID];
@@ -85,7 +69,7 @@
   if (!adUnitId.length || !placementId.length) {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorInvalidServerParameters, @"Ad Unit ID or Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
   _adUnitId = adUnitId;
@@ -117,9 +101,29 @@
   return _adChoicesView;
 }
 
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationNativeLoadCompletionHandler completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - MTGNativeAdManagerDelegate
 - (void)nativeAdsLoaded:(nullable NSArray *)nativeAds
           nativeManager:(nonnull MTGNativeAdManager *)nativeManager {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
+
   if ([nativeAds isKindOfClass:NSArray.class] && nativeAds.count > 0) {
     _campaign = nativeAds.firstObject;
 
@@ -132,21 +136,17 @@
     MTGAdChoicesView *adChoicesView = [self createAdChoicesView];
     adChoicesView.campaign = _campaign;
 
-    [self loadRequiredNativeData];
+    [self loadRequiredNativeDataWithCompletionHandler:completionHandler];
   } else {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorAdNotAvailable, @"Mintegral SDK failed to return a waterfall native ad.");
-    if (_adLoadCompletionHandler) {
-      _adLoadCompletionHandler(nil, error);
-    }
+    completionHandler(nil, error);
   }
 }
 
 - (void)nativeAdsFailedToLoadWithError:(nonnull NSError *)error
                          nativeManager:(nonnull MTGNativeAdManager *)nativeManager {
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, error);
-  }
+  [self callLoadCompletionHandlerIfNeededWithError:error];
 }
 
 - (void)nativeAdDidClick:(nonnull MTGCampaign *)nativeAd
@@ -259,7 +259,8 @@
                                 withCampaign:_campaign];
 }
 
-- (void)loadRequiredNativeData {
+- (void)loadRequiredNativeDataWithCompletionHandler:
+    (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   GADMAdapterMintegralNativeAdLoader *__weak weakSelf = self;
   [GADMAdapterMintegralUtils
       downLoadNativeAdImageWithURLString:_campaign.iconUrl
@@ -269,11 +270,7 @@
                            return;
                          }
                          strongSelf->_icon = nativeAdImage;
-
-                         if (strongSelf && strongSelf->_adLoadCompletionHandler) {
-                           strongSelf->_adEventDelegate =
-                               strongSelf->_adLoadCompletionHandler(strongSelf, nil);
-                         }
+                         strongSelf->_adEventDelegate = completionHandler(strongSelf, nil);
                        }];
 }
 @end

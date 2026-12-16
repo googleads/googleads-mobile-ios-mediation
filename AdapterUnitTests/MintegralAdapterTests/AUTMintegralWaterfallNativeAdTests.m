@@ -327,6 +327,26 @@ static NSString *const kUnitID = @"67890";
   XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadSuccessPreservesEventDelegate {
+  AUTKMediationNativeAdEventDelegate *adEventDelegate = [self loadAd];
+  UIView *originalMediaView = [_adLoader mediaView];
+  UIView *originalAdChoicesView = [_adLoader adChoicesView];
+  MTGCampaign *secondCampaign = [[MTGCampaign alloc] init];
+  secondCampaign.appName = @"second app";
+  secondCampaign.iconUrl = @"";
+
+  // Simulate a duplicate load-success callback from the Mintegral SDK with a new campaign.
+  [_adLoader nativeAdsLoaded:@[ secondCampaign ] nativeManager:_nativeAdMock];
+  [_adLoader nativeAdDidClick:_campaign nativeManager:_nativeAdMock];
+  [_adLoader nativeAdImpressionWithType:MTGAD_SOURCE_API_OFFER nativeManager:_nativeAdMock];
+
+  XCTAssertEqualObjects([_adLoader headline], @"test app");
+  XCTAssertEqual([_adLoader mediaView], originalMediaView);
+  XCTAssertEqual([_adLoader adChoicesView], originalAdChoicesView);
+  XCTAssertEqual(adEventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(adEventDelegate.reportImpressionInvokeCount, 1);
+}
+
 - (void)testDidRenderInView {
   [self loadAd];
 

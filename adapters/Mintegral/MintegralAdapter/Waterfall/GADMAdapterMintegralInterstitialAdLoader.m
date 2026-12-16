@@ -19,7 +19,6 @@
 
 #import <MTGSDKNewInterstitial/MTGNewInterstitialAdManager.h>
 #import <MTGSDKNewInterstitial/MTGSDKNewInterstitial.h>
-#include <stdatomic.h>
 
 @interface GADMAdapterMintegralInterstitialAdLoader () <MTGNewInterstitialAdDelegate>
 
@@ -44,28 +43,14 @@
                            completionHandler:(nonnull GADMediationInterstitialLoadCompletionHandler)
                                                  completionHandler {
   _adConfiguration = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      _Nullable id<GADMediationInterstitialAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   NSString *adUnitId = adConfiguration.credentials.settings[GADMAdapterMintegralAdUnitID];
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterMintegralPlacementID];
   if (!adUnitId.length || !placementId.length) {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorInvalidServerParameters, @"Ad Unit ID or Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -75,18 +60,27 @@
   [_interstitialAd loadAd];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - MTGNewInterstitialAdDelegate
 - (void)newInterstitialAdResourceLoadSuccess:(MTGNewInterstitialAdManager *_Nonnull)adManager {
-  if (_adLoadCompletionHandler) {
-    _adEventDelegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)newInterstitialAdLoadFail:(nonnull NSError *)error
                         adManager:(MTGNewInterstitialAdManager *_Nonnull)adManager {
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, error);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)newInterstitialAdShowSuccess:(MTGNewInterstitialAdManager *_Nonnull)adManager {

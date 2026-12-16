@@ -20,8 +20,6 @@
 #import <MTGSDK/MTGSDK.h>
 #import <MTGSDKSplash/MTGSplashAD.h>
 
-#include <stdatomic.h>
-
 @interface GADMAdapterMintegralAppOpenAdLoader () <MTGSplashADDelegate>
 @end
 
@@ -44,28 +42,14 @@
                       completionHandler:
                           (nonnull GADMediationAppOpenLoadCompletionHandler)completionHandler {
   _adConfiguration = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationAppOpenLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationAppOpenAdEventDelegate>(
-      _Nullable id<GADMediationAppOpenAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationAppOpenAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterMintegralPlacementID];
   NSString *adUnitId = adConfiguration.credentials.settings[GADMAdapterMintegralAdUnitID];
   if (!adUnitId.length || !placementId.length) {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorInvalidServerParameters, @"Ad Unit ID or Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -76,6 +60,19 @@
                                      allowSkip:YES];
   _splashAd.delegate = self;
   [_splashAd preload];
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationAppOpenAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationAppOpenLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
 }
 
 #pragma mark - GADMediationAppOpenAd
@@ -97,15 +94,11 @@
 #pragma mark - MTGSplashADDelegate
 
 - (void)splashADPreloadSuccess:(nonnull MTGSplashAD *)splashAD {
-  if (_adLoadCompletionHandler) {
-    _adEventDelegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)splashADPreloadFail:(nonnull MTGSplashAD *)splashAD error:(nonnull NSError *)error {
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, error);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)splashADShowSuccess:(nonnull MTGSplashAD *)splashAD {

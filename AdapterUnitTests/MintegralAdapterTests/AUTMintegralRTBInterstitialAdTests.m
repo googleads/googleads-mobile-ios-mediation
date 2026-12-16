@@ -247,6 +247,26 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadSuccessPreservesEventDelegate {
+  UIViewController *controller = [[UIViewController alloc] init];
+  OCMStub([_interstitialAdMock showFromViewController:controller])
+      .andDo(^(NSInvocation *invocation) {
+        [self->_adLoader newInterstitialBidAdShowSuccess:self->_interstitialAdMock];
+      });
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate = [self loadAd];
+
+  // Simulate a duplicate load-success callback from the Mintegral SDK.
+  [_adLoader newInterstitialBidAdResourceLoadSuccess:_interstitialAdMock];
+  [_adLoader presentFromViewController:controller];
+  [_adLoader newInterstitialBidAdClicked:_interstitialAdMock];
+  [_adLoader newInterstitialBidAdDidClosed:_interstitialAdMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testShowFailureForAdShowFail {
   NSError *expectedError = [[NSError alloc] initWithDomain:GADMAdapterMintegralErrorDomain
                                                       code:GADMintegralErrorAdFailedToShow

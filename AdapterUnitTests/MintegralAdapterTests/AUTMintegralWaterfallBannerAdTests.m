@@ -170,6 +170,22 @@ static NSString *const kUnitID = @"67890";
   XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadSuccessPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *delegate = [self loadAdWithSize:CGSizeMake(320, 50)];
+
+  // Simulate a duplicate load-success callback from the Mintegral SDK.
+  [_bannerAdDelegate adViewLoadSuccess:_bannerAdMock];
+  [_bannerAdDelegate adViewWillLogImpression:_bannerAdMock];
+  [_bannerAdDelegate adViewDidClicked:_bannerAdMock];
+  [_bannerAdDelegate adViewWillOpenFullScreen:_bannerAdMock];
+  [_bannerAdDelegate adViewCloseFullScreen:_bannerAdMock];
+
+  XCTAssertEqual(delegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(delegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(delegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(delegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testBannerDelegateCallbacksNotImplemented {
   [self loadAdWithSize:CGSizeMake(320, 50)];
   [_bannerAdDelegate adViewWillLeaveApplication:_bannerAdMock];

@@ -20,7 +20,6 @@
 #import <MTGSDK/MTGSDK.h>
 #import <MTGSDKReward/MTGRewardAd.h>
 #import <MTGSDKReward/MTGRewardAdManager.h>
-#include <stdatomic.h>
 
 @interface GADMAdapterMintegralRewardedAdLoader () <MTGRewardAdLoadDelegate,
                                                     MTGRewardAdShowDelegate>
@@ -52,28 +51,14 @@
                        completionHandler:
                            (nonnull GADMediationRewardedLoadCompletionHandler)completionHandler {
   _adConfiguration = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _adLoadCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      _Nullable id<GADMediationRewardedAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _adLoadCompletionHandler = completionHandler;
 
   _adUnitId = adConfiguration.credentials.settings[GADMAdapterMintegralAdUnitID];
   _placementId = adConfiguration.credentials.settings[GADMAdapterMintegralPlacementID];
   if (!_adUnitId.length || !_placementId.length) {
     NSError *error = GADMAdapterMintegralErrorWithCodeAndDescription(
         GADMintegralErrorInvalidServerParameters, @"Ad Unit ID or Placement ID cannot be nil.");
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -81,19 +66,28 @@
   [_rewardedAd loadVideoWithPlacementId:_placementId unitId:_adUnitId delegate:self];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - MTGRewardAdLoadDelegate
 - (void)onVideoAdLoadSuccess:(nullable NSString *)placementId unitId:(nullable NSString *)unitId {
-  if (_adLoadCompletionHandler) {
-    _adEventDelegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)onVideoAdLoadFailed:(nullable NSString *)placementId
                      unitId:(nullable NSString *)unitId
                       error:(nonnull NSError *)error {
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, error);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 #pragma mark - MTGRewardAdShowDelegate

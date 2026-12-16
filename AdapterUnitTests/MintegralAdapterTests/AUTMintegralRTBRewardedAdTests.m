@@ -292,6 +292,36 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadSuccessPreservesEventDelegate {
+  UIViewController *controller = [[UIViewController alloc] init];
+  OCMStub([_rewardedAdMock showVideoWithPlacementId:kPlacementID
+                                             unitId:kUnitID
+                                       withRewardId:nil
+                                             userId:nil
+                                           delegate:OCMOCK_ANY
+                                     viewController:controller])
+      .andDo(^(NSInvocation *invocation) {
+        [self->_adLoader onVideoAdShowSuccess:kPlacementID unitId:kUnitID];
+      });
+  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
+
+  // Simulate a duplicate load-success callback from the Mintegral SDK.
+  [_adLoader onVideoAdLoadSuccess:kPlacementID unitId:kUnitID];
+  [_adLoader presentFromViewController:controller];
+  [_adLoader onVideoPlayCompleted:kPlacementID unitId:kUnitID];
+  [_adLoader onVideoAdClicked:kPlacementID unitId:kUnitID];
+  [_adLoader onVideoAdDismissed:kPlacementID unitId:kUnitID withConverted:YES withRewardInfo:nil];
+  [_adLoader onVideoAdDidClosed:kPlacementID unitId:kUnitID];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testShowFailure {
   NSError *expectedError = [[NSError alloc] initWithDomain:GADMAdapterMintegralErrorDomain
                                                       code:GADMintegralErrorAdFailedToShow

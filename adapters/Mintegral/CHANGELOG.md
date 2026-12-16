@@ -2,6 +2,7 @@
 
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+- Fixed an issue where repeated ad load callbacks from the Mintegral SDK could overwrite the ad event delegate with `nil`.
 
 #### [Version 8.2.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/mintegral/MintegralAdapter-8.2.0.0.zip)
 - Verified compatibility with Mintegral SDK version 8.2.0.
