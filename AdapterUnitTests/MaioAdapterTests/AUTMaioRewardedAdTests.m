@@ -219,4 +219,27 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
 }
 
+- (void)testRewardedRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
+  id<GADMediationRewardedAd, MaioRewardedLoadCallback, MaioRewardedShowCallback> adDelegate =
+      (id<GADMediationRewardedAd, MaioRewardedLoadCallback, MaioRewardedShowCallback>)
+          eventDelegate.rewardedAd;
+  UIViewController *viewController = [[UIViewController alloc] init];
+  OCMExpect([_rewardedMock showWithViewContext:viewController callback:OCMOCK_ANY]);
+
+  // Simulate a duplicate load-success callback from the maio SDK.
+  [adDelegate didLoad:_rewardedMock];
+  [adDelegate presentFromViewController:viewController];
+  [adDelegate didOpen:_rewardedMock];
+  [adDelegate didReward:_rewardedMock reward:OCMOCK_ANY];
+  [adDelegate didClose:_rewardedMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 @end

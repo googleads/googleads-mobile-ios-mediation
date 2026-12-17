@@ -1,5 +1,8 @@
 ## maio iOS Mediation Adapter Changelog
 
+#### Next Version
+- Fixed an issue where repeated ad load callbacks from the maio SDK could overwrite the ad event delegate with `nil`.
+
 #### [Version 2.2.4.0](https://dl.google.com/googleadmobadssdk/mediation/ios/maio/MaioAdapter-2.2.4.0.zip)
 - Verified compatibility with maio SDK version 2.2.4.
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.

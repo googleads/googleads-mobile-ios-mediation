@@ -15,7 +15,6 @@
 #import "GADMAdapterMaioInterstitialAd.h"
 
 #import <Maio/Maio-Swift.h>
-#import <stdatomic.h>
 
 #import "GADMAdapterMaioUtils.h"
 #import "GADMMaioConstants.h"
@@ -46,27 +45,7 @@
   self = [super init];
   if (self) {
     _adConfiguration = adConfiguration;
-    // Safe handling of completionHandler from CONTRIBUTING.md#best-practices
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-    _completionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-        _Nullable id<GADMediationInterstitialAd> ad, NSError *_Nullable error) {
-      // Only allow completion handler to be called once.
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        // Call original handler and hold on to its return value.
-        delegate = originalCompletionHandler(ad, error);
-      }
-      // Release reference to handler. Objects retained by the handler will also be released.
-      originalCompletionHandler = nil;
-
-      return delegate;
-    };
+    _completionHandler = completionHandler;
   }
   return self;
 }
@@ -96,10 +75,23 @@
   [_adEventDelegate didFailToPresentWithError:error];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _completionHandler;
+    _completionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - MaioInterstitialLoadCallback
 
 - (void)didLoad:(MaioInterstitial *)ad {
-  _adEventDelegate = _completionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)didFail:(MaioInterstitial *)ad errorCode:(NSInteger)errorCode {
@@ -126,7 +118,7 @@
   NSError *error = [NSError errorWithDomain:GADMMaioSDKErrorDomain
                                        code:errorCode
                                    userInfo:userInfo];
-  _completionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 #pragma mark - MaioInterstitialShowCallback

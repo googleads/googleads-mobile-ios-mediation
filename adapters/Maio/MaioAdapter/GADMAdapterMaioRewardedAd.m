@@ -14,7 +14,6 @@
 
 #import "GADMAdapterMaioRewardedAd.h"
 #import <Maio/Maio-Swift.h>
-#import <stdatomic.h>
 #import "GADMAdapterMaioUtils.h"
 #import "GADMMaioConstants.h"
 
@@ -33,27 +32,7 @@
 - (void)loadRewardedAdForAdConfiguration:(GADMediationRewardedAdConfiguration *)adConfiguration
                        completionHandler:
                            (GADMediationRewardedLoadCompletionHandler)completionHandler {
-  // Safe handling of completionHandler from CONTRIBUTING.md#best-practices
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  self.completionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      _Nullable id<GADMediationRewardedAd> ad, NSError *_Nullable error) {
-    // Only allow completion handler to be called once.
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      // Call original handler and hold on to its return value.
-      delegate = originalCompletionHandler(ad, error);
-    }
-    // Release reference to handler. Objects retained by the handler will also be released.
-    originalCompletionHandler = nil;
-
-    return delegate;
-  };
+  self.completionHandler = completionHandler;
 
   _zoneId = adConfiguration.credentials.settings[GADMMaioAdapterZoneIdKey];
 
@@ -66,10 +45,23 @@
   [self.rewarded showWithViewContext:viewController callback:self];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = self.completionHandler;
+    self.completionHandler = nil;
+  }
+
+  if (completionHandler) {
+    self.adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - MaioRewardedLoadCallback, MaioRewardedShowCallback
 
 - (void)didLoad:(MaioRewarded *)ad {
-  self.adEventDelegate = self.completionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)didFail:(MaioRewarded *)ad errorCode:(NSInteger)errorCode {
@@ -83,7 +75,7 @@
   if (10000 <= errorCode && errorCode < 20000) {
     // Fail to load.
     NSLog(@"maio rewarded ad failed to load with error code: %@", error);
-    self.completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
   } else if (20000 <= errorCode && errorCode < 30000) {
     // Fail to show.
     NSLog(@"maio rewarded ad failed to show with error code: %@", error);
@@ -93,7 +85,7 @@
 
     NSLog(@"maio rewarded ad received an error with error code: %@", error);
     // Notify an error when loading.
-    self.completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
   }
 }
 

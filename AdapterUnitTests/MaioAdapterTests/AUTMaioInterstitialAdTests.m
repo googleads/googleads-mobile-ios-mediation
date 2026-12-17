@@ -208,4 +208,23 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testInterstitialRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate = [self loadAd];
+  id<GADMediationInterstitialAd, MaioInterstitialLoadCallback, MaioInterstitialShowCallback>
+      adDelegate = (id<GADMediationInterstitialAd, MaioInterstitialLoadCallback,
+                       MaioInterstitialShowCallback>)eventDelegate.interstitialAd;
+  UIViewController *viewController = [[UIViewController alloc] init];
+  OCMExpect([_interstitialMock showWithViewContext:viewController callback:OCMOCK_ANY]);
+
+  // Simulate a duplicate load-success callback from the maio SDK.
+  [adDelegate didLoad:_interstitialMock];
+  [adDelegate presentFromViewController:viewController];
+  [adDelegate didOpen:_interstitialMock];
+  [adDelegate didClose:_interstitialMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 @end

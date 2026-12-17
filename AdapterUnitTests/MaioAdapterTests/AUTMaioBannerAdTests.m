@@ -199,6 +199,19 @@ static const NSInteger kMaioUnknownFailureErroCode = 99999;
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAd];
+  id<MaioBannerDelegate> adDelegate = (id<MaioBannerDelegate>)eventDelegate.bannerAd;
+
+  // Simulate a duplicate load-success callback from the maio SDK.
+  [adDelegate didLoad:_bannerMock];
+  [adDelegate didMakeImpression:_bannerMock];
+  [adDelegate didClick:_bannerMock];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
 - (void)testAdDidFailToShow {
   AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAd];
   id<MaioBannerDelegate> adDelegate = (id<MaioBannerDelegate>)eventDelegate.bannerAd;

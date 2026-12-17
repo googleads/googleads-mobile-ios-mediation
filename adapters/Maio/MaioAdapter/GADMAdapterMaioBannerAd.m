@@ -15,7 +15,6 @@
 #import "GADMAdapterMaioBannerAd.h"
 
 #import <Maio/Maio-Swift.h>
-#import <stdatomic.h>
 
 #import "GADMAdapterMaioUtils.h"
 #import "GADMMaioConstants.h"
@@ -33,27 +32,7 @@
 
 - (void)loadBannerAdForAdConfiguration:(GADMediationBannerAdConfiguration *)adConfiguration
                      completionHandler:(GADMediationBannerLoadCompletionHandler)completionHandler {
-  // Safe handling of completionHandler from CONTRIBUTING.md#best-practices
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  self.completionHandler = ^id<GADMediationBannerAdEventDelegate>(
-      _Nullable id<GADMediationBannerAd> ad, NSError *_Nullable error) {
-    // Only allow completion handler to be called once.
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      // Call original handler and hold on to its return value.
-      delegate = originalCompletionHandler(ad, error);
-    }
-    // Release reference to handler. Objects retained by the handler will also be released.
-    originalCompletionHandler = nil;
-
-    return delegate;
-  };
+  self.completionHandler = completionHandler;
 
   NSString *zoneId = adConfiguration.credentials.settings[GADMMaioAdapterZoneIdKey];
   MaioBannerSize *maioBannerSize =
@@ -70,7 +49,7 @@
                                      userInfo:userInfo];
 
     NSLog(@"maio banner ad failed to load with error code: %@", error);
-    self.completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -79,6 +58,19 @@
   self.maioBannerView.rootViewController = adConfiguration.topViewController;
 
   [self.maioBannerView loadWithTestMode:adConfiguration.isTestRequest bidData:nil];
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = self.completionHandler;
+    self.completionHandler = nil;
+  }
+
+  if (completionHandler) {
+    self.adEventDelegate = completionHandler(ad, error);
+  }
 }
 
 #pragma mark - GADMediationBannerAd
@@ -91,7 +83,7 @@
 #pragma mark - MaioBannerDelegate
 
 - (void)didLoad:(MaioBannerView *)ad {
-  self.adEventDelegate = self.completionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)didFailToLoad:(MaioBannerView *)ad errorCode:(NSInteger)errorCode {
@@ -103,7 +95,7 @@
                                    userInfo:userInfo];
 
   NSLog(@"maio banner ad failed to load with error code: %@", error);
-  self.completionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)didMakeImpression:(MaioBannerView *)ad {
