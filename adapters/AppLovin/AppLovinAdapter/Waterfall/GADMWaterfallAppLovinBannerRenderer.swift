@@ -82,7 +82,9 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
       "NEW API: Requesting banner of size \(string(for: adSize)) for zone: \(zoneIdentifier)."
     )
 
-    guard let appLovinAdSize = GADMAdapterAppLovinUtils.appLovinAdSize(fromRequestedSize: adSize)
+    guard
+      let (appLovinAdSize, closestSize) = GADMAdapterAppLovinUtils.appLovinAdSize(
+        fromRequestedSize: adSize)
     else {
       let errorMessage =
         "Adapter requested to display a banner ad of unsupported size: \(string(for: adSize))"
@@ -96,7 +98,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
 
     let adView =
       GADMediationAdapterAppLovin.createAdView(with: sharedALSdk, size: appLovinAdSize)
-    let size = cgSize(for: adSize)
+    let size = cgSize(for: closestSize)
     adView.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
 
     let appLovinDelegate = GADMWaterfallAppLovinBannerDelegate(parentRenderer: self)

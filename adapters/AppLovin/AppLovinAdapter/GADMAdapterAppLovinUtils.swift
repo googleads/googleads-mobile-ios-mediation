@@ -152,7 +152,9 @@ public class GADMAdapterAppLovinUtils: NSObject {
   }
 
   @MainActor
-  @objc public static func appLovinAdSize(fromRequestedSize size: AdSize) -> ALAdSize? {
+  public static func appLovinAdSize(fromRequestedSize size: AdSize) -> (
+    appLovinAdSize: ALAdSize, closestSize: AdSize
+  )? {
     let isIPad = UIDevice.current.userInterfaceIdiom == .pad
     let banner = AdSizeBanner
     let mrec = AdSizeMediumRectangle
@@ -163,13 +165,13 @@ public class GADMAdapterAppLovinUtils: NSObject {
     }
     let closestSize = closestValidSizeForAdSizes(original: size, possibleAdSizes: potentials)
     if isAdSizeEqualToSize(size1: closestSize, size2: banner) {
-      return ALAdSize.banner
+      return (ALAdSize.banner, closestSize)
     }
     if isAdSizeEqualToSize(size1: closestSize, size2: mrec) {
-      return ALAdSize.mrec
+      return (ALAdSize.mrec, closestSize)
     }
     if isAdSizeEqualToSize(size1: closestSize, size2: leaderboard) {
-      return ALAdSize.leader
+      return (ALAdSize.leader, closestSize)
     }
     log("Unable to retrieve AppLovin size from GADAdSize: \(string(for: size))")
     return nil

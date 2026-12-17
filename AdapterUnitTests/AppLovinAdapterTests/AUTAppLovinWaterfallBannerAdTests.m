@@ -183,6 +183,18 @@ static NSString *const kZoneId = @"1234567890123456";
   [self loadAdWithSize:GADAdSizeLeaderboard appLovinAdSize:ALAdSize.leader zoneID:kZoneId];
 }
 
+- (void)testLoadBannerAdSetsFrameToClosestSize {
+  GADAdSize requestedSize = GADAdSizeFromCGSize(CGSizeMake(350, 55));
+  // GADAdSizeBanner (320x50) is the closest valid AppLovin ad size for 350x55.
+  CGSize expectedCGSize = CGSizeFromGADAdSize(GADAdSizeBanner);
+  OCMExpect(
+      [_appLovinAdViewMock setFrame:CGRectMake(0, 0, expectedCGSize.width, expectedCGSize.height)]);
+
+  [self loadAdWithSize:requestedSize appLovinAdSize:ALAdSize.banner zoneID:nil];
+
+  OCMVerifyAll(_appLovinAdViewMock);
+}
+
 - (void)testRepeatedDidLoadPreservesEventDelegate {
   AUTKMediationBannerAdEventDelegate *delegate = [self loadAdAndAssertLoadSuccess];
 
