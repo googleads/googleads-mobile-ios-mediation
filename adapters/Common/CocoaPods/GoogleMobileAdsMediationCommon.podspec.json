@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "summary": "Common Mediation library for Google Mobile Ads SDK Mediation Adapters",
   "description": "The Common Mediation library holds common code to be used by multiple Google Mobile Ads SDK Mediation Adapters.",
-  "homepage": "https://developers.google.com/admob/ios/mediation/Common",
+  "homepage": "https://developers.google.com/admob/ios/mediation",
   "license": {
     "type": "Apache 2.0",
     "text": "Copyright 2024 Google LLC"
@@ -23,7 +23,7 @@
   ],
   "requires_arc": true,
   "source": {
-    "http": "https://dl.google.com/googleadmobadssdk/mediation/ios/Common/CommonAdapter-0.0.1.zip"
+    "http": "https://dl.google.com/googleadmobadssdk/mediation/ios/common/CommonAdapter-0.0.1.zip"
   },
   "static_framework": true,
   "swift_versions": "5.0"
