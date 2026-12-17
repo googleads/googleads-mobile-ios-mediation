@@ -291,6 +291,28 @@
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedDidFinishLoadingPreservesEventDelegate {
+  OCMStub([_bannerMock load]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedBannerDelegate bannerDidFinishLoading:self->_bannerMock];
+  });
+  AUTKMediationBannerAdConfiguration *configuration =
+      [self bannerAdConfigurationWithPlacementID:AUTInMobiPlacementID bidResponse:nil];
+  AUTKMediationBannerAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadBannerAd(_adapter, configuration);
+
+  // Simulate a duplicate load-success callback from the InMobi SDK.
+  [_capturedBannerDelegate bannerDidFinishLoading:_bannerMock];
+  [_capturedBannerDelegate bannerAdImpressed:_bannerMock];
+  [_capturedBannerDelegate banner:_bannerMock didInteractWithParams:nil];
+  [_capturedBannerDelegate bannerWillPresentScreen:_bannerMock];
+  [_capturedBannerDelegate bannerDidDismissScreen:_bannerMock];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testStopBeingDelegate {
   GADMAdapterInMobiBannerAd *bannerAd = [[GADMAdapterInMobiBannerAd alloc] init];
   OCMExpect([_bannerMock setDelegate:nil]);

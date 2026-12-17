@@ -15,7 +15,6 @@
 #import "GADMAdapterInMobiRewardedAd.h"
 
 #import <InMobiSDK/InMobiSDK-Swift.h>
-#include <stdatomic.h>
 
 #import "GADInMobiExtras.h"
 #import "GADMAdapterInMobiConstants.h"
@@ -60,21 +59,7 @@
                        completionHandler:
                            (nonnull GADMediationRewardedLoadCompletionHandler)completionHandler {
   _adConfig = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _renderCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      id<GADMediationRewardedAd> rewardedAd, NSError *error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(rewardedAd, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _renderCompletionHandler = completionHandler;
 
   GADMAdapterInMobiRewardedAd *__weak weakSelf = self;
   NSString *accountID = _adConfig.credentials.settings[GADMAdapterInMobiAccountID];
@@ -89,7 +74,7 @@
               if (error) {
                 GADMAdapterInMobiLog(@"nMobi SDK failed to initialize with error: %@",
                                      error.localizedDescription);
-                strongSelf->_renderCompletionHandler(nil, error);
+                [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
                 return;
               }
 
@@ -112,7 +97,7 @@
     // Validates the placement identifier.
     error = GADMAdapterInMobiValidatePlacementIdentifier(_placementIdentifier);
     if (error) {
-      _renderCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
       return;
     }
   }
@@ -123,7 +108,7 @@
     error = GADMAdapterInMobiErrorWithCodeAndDescription(
         GADMAdapterInMobiErrorAdAlreadyLoaded, @"GADMediationAdapterInMobi - Error : cannot "
                                                @"request multiple ads using same placement ID.");
-    _renderCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -172,20 +157,41 @@
   }
 }
 
+- (nullable GADMediationRewardedLoadCompletionHandler)takeLoadCompletionHandler {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _renderCompletionHandler;
+    _renderCompletionHandler = nil;
+  }
+  return completionHandler;
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark IMInterstitialDelegate methods
 
 - (void)interstitialDidFinishLoading:(nonnull IMInterstitial *)interstitial {
   GADMAdapterInMobiLog(@"InMobi SDK loaded a rewarded ad successfully.");
-  _adEventDelegate = _renderCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)interstitial:(nonnull IMInterstitial *)interstitial
     didFailToLoadWithError:(nonnull IMRequestStatus *)error {
   GADMAdapterInMobiLog(@"InMobi SDK failed to load rewarded ad.");
+  GADMediationRewardedLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
+    return;
+  }
   GADMAdapterInMobiDelegateManager *delegateManager =
       GADMAdapterInMobiDelegateManager.sharedInstance;
   [delegateManager removeDelegateForPlacementIdentifier:_placementIdentifier];
-  _renderCompletionHandler(nil, error);
+  completionHandler(nil, error);
 }
 
 - (void)interstitialWillPresent:(nonnull IMInterstitial *)interstitial {

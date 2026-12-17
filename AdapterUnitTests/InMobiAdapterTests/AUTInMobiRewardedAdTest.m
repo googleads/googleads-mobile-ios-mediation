@@ -358,4 +358,37 @@
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRewardedRepeatedDidFinishLoadingPreservesEventDelegate {
+  OCMStub([_rewardedMock load]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedRewardedDelegate interstitialDidFinishLoading:self->_rewardedMock];
+  });
+  OCMStub([_rewardedMock isReady]).andReturn(YES);
+  OCMStub([_rewardedMock showFrom:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedRewardedDelegate interstitialWillPresent:self->_rewardedMock];
+    [self->_capturedRewardedDelegate interstitialDidPresent:self->_rewardedMock];
+  });
+  AUTKMediationRewardedAdConfiguration *configuration =
+      [self rewardedAdConfigurationWithPlacementID:AUTInMobiPlacementID bidResponse:nil];
+  AUTKMediationRewardedAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadRewardedAd(_adapter, configuration);
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the InMobi SDK.
+  [_capturedRewardedDelegate interstitialDidFinishLoading:_rewardedMock];
+  [eventDelegate.rewardedAd presentFromViewController:viewController];
+  [_capturedRewardedDelegate interstitialAdImpressed:_rewardedMock];
+  [_capturedRewardedDelegate interstitial:_rewardedMock didInteractWithParams:nil];
+  [_capturedRewardedDelegate interstitial:_rewardedMock
+         rewardActionCompletedWithRewards:@{@"reward" : @1}];
+  [_capturedRewardedDelegate interstitialDidDismiss:_rewardedMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 @end

@@ -318,6 +318,34 @@
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testInterstitialRepeatedDidFinishLoadingPreservesEventDelegate {
+  OCMStub([_interstitialMock load]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedInterstitialDelegate interstitialDidFinishLoading:self->_interstitialMock];
+  });
+  OCMStub([_interstitialMock isReady]).andReturn(YES);
+  OCMStub([_interstitialMock showFrom:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedInterstitialDelegate interstitialWillPresent:self->_interstitialMock];
+    [self->_capturedInterstitialDelegate interstitialDidPresent:self->_interstitialMock];
+  });
+  AUTKMediationInterstitialAdConfiguration *configuration =
+      [self interstitialAdConfigurationWithPlacementID:AUTInMobiPlacementID bidResponse:nil];
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadInterstitialAd(_adapter, configuration);
+  UIViewController *viewController = [[UIViewController alloc] init];
+
+  // Simulate a duplicate load-success callback from the InMobi SDK.
+  [_capturedInterstitialDelegate interstitialDidFinishLoading:_interstitialMock];
+  [eventDelegate.interstitialAd presentFromViewController:viewController];
+  [_capturedInterstitialDelegate interstitialAdImpressed:_interstitialMock];
+  [_capturedInterstitialDelegate interstitial:_interstitialMock didInteractWithParams:nil];
+  [_capturedInterstitialDelegate interstitialDidDismiss:_interstitialMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testStopBeingDelegate {
   GADMAdapterInMobiInterstitialAd *interstitialAd = [[GADMAdapterInMobiInterstitialAd alloc] init];
   OCMExpect([_interstitialMock setDelegate:nil]);

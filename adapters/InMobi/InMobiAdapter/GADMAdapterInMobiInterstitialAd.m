@@ -15,8 +15,6 @@
 
 #import "GADMAdapterInMobiInterstitialAd.h"
 
-#include <stdatomic.h>
-
 #import "GADInMobiExtras.h"
 #import "GADMAdapterInMobiConstants.h"
 #import "GADMAdapterInMobiInitializer.h"
@@ -43,21 +41,7 @@
                            completionHandler:(nonnull GADMediationInterstitialLoadCompletionHandler)
                                                  completionHandler {
   _interstitialAdConfig = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _interstitialRenderCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      id<GADMediationInterstitialAd> interstitialAd, NSError *error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(interstitialAd, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _interstitialRenderCompletionHandler = completionHandler;
 
   GADMAdapterInMobiInterstitialAd *__weak weakSelf = self;
   NSString *accountID = _interstitialAdConfig.credentials.settings[GADMAdapterInMobiAccountID];
@@ -71,7 +55,7 @@
 
               if (error) {
                 GADMAdapterInMobiLog(@"Initialization failed: %@", error.localizedDescription);
-                strongSelf->_interstitialRenderCompletionHandler(nil, error);
+                [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
                 return;
               }
 
@@ -87,7 +71,7 @@
     NSError *error = GADMAdapterInMobiErrorWithCodeAndDescription(
         GADMAdapterInMobiErrorInvalidServerParameters,
         @"GADMediationAdapterInMobi - Error : Placement ID not specified.");
-    _interstitialRenderCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -144,17 +128,30 @@
   _interstitialAd.delegate = nil;
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _interstitialRenderCompletionHandler;
+    _interstitialRenderCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _interstitalAdEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark IMInterstitialDelegate Methods
 
 - (void)interstitialDidFinishLoading:(nonnull IMInterstitial *)interstitial {
   GADMAdapterInMobiLog(@"InMobi SDK loaded an interstitial ad successfully.");
-  _interstitalAdEventDelegate = _interstitialRenderCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)interstitial:(nonnull IMInterstitial *)interstitial
     didFailToLoadWithError:(nonnull IMRequestStatus *)error {
   GADMAdapterInMobiLog(@"InMobi SDK failed to load interstitial ad.");
-  _interstitialRenderCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)interstitialWillPresent:(nonnull IMInterstitial *)interstitial {

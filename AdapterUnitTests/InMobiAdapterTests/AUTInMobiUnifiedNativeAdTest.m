@@ -255,6 +255,31 @@
   XCTAssertEqual(eventDelegate.didUnmuteVideoInvokeCount, 1);
 }
 
+- (void)testNativeAdRepeatedDidFinishLoadingPreservesEventDelegate {
+  OCMStub([_nativeMock load]).andDo(^(NSInvocation *invocation) {
+    [self->_capturedNativeDelegate nativeDidFinishLoading:self->_nativeMock];
+  });
+  AUTKMediationNativeAdConfiguration *configuration =
+      [self nativeAdConfigurationWithPlacementID:AUTInMobiPlacementID bidResponse:nil];
+  AUTKMediationNativeAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadNativeAd(_adapter, configuration);
+
+  // Simulate a duplicate load-success callback from the InMobi SDK.
+  [_capturedNativeDelegate nativeDidFinishLoading:_nativeMock];
+  [_capturedNativeDelegate nativeAdImpressed:_nativeMock];
+  [_capturedNativeDelegate native:_nativeMock didInteractWithParams:@{}];
+  [_capturedNativeDelegate nativeWillPresentScreen:_nativeMock];
+  [_capturedNativeDelegate nativeDidDismissScreen:_nativeMock];
+  [_capturedNativeDelegate nativeDidFinishPlayingMedia:_nativeMock];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didPlayVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+}
+
 - (void)testDidUntrackView {
   OCMStub([_nativeMock load]).andDo(^(NSInvocation *invocation) {
     [self->_capturedNativeDelegate nativeDidFinishLoading:self->_nativeMock];

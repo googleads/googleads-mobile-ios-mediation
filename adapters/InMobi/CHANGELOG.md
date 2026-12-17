@@ -2,6 +2,7 @@
 
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
+- Fixed an issue where repeated ad load callbacks from the InMobi SDK could overwrite the ad event delegate with `nil`.
 
 #### [Version 11.6.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/inmobi/InMobiAdapter-11.6.0.0.zip)
 - Verified compatibility with InMobi SDK 11.6.0.

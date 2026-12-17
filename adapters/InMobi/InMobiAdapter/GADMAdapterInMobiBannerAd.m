@@ -15,8 +15,6 @@
 
 #import "GADMAdapterInMobiBannerAd.h"
 
-#include <stdatomic.h>
-
 #import "GADInMobiExtras.h"
 #import "GADMAdapterInMobiConstants.h"
 #import "GADMAdapterInMobiInitializer.h"
@@ -42,22 +40,7 @@
                      completionHandler:
                          (nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
   _bannerAdConfig = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-
-  __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _bannerAdLoadCompletionHandler = ^id<GADMediationBannerAdEventDelegate>(
-      _Nullable id<GADMediationBannerAd> bannerAd, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(bannerAd, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _bannerAdLoadCompletionHandler = completionHandler;
 
   GADMAdapterInMobiBannerAd *__weak weakSelf = self;
   NSString *accountId = _bannerAdConfig.credentials.settings[GADMAdapterInMobiAccountID];
@@ -71,7 +54,7 @@
 
               if (error) {
                 GADMAdapterInMobiLog(@"Initialization failed: %@", error.localizedDescription);
-                strongSelf->_bannerAdLoadCompletionHandler(nil, error);
+                [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
                 return;
               }
               [strongSelf requestBannerWithSize:strongSelf->_bannerAdConfig.adSize];
@@ -87,7 +70,7 @@
     NSError *error = GADMAdapterInMobiErrorWithCodeAndDescription(
         GADMAdapterInMobiErrorInvalidServerParameters,
         @"GADMediationAdapterInMobi - Error : Placement ID not specified.");
-    _bannerAdLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -106,7 +89,7 @@
        NSStringFromGADAdSize(requestedAdSize)];
       NSError *error = GADMAdapterInMobiErrorWithCodeAndDescription(
                                                                     GADMAdapterInMobiErrorBannerSizeMismatch, errorMessage);
-      _bannerAdLoadCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
       return;
     }
   }
@@ -152,16 +135,29 @@
   _adView.delegate = nil;
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _bannerAdLoadCompletionHandler;
+    _bannerAdLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _bannerAdEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark IMBannerDelegate methods
 
 - (void)bannerDidFinishLoading:(nonnull IMBanner *)banner {
   GADMAdapterInMobiLog(@"InMobi SDK loaded a banner ad successfully.");
-  _bannerAdEventDelegate = _bannerAdLoadCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)banner:(nonnull IMBanner *)banner didFailToLoadWithError:(nonnull IMRequestStatus *)error {
   GADMAdapterInMobiLog(@"InMobi SDK failed to load banner ad.");
-  _bannerAdLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)banner:(nonnull IMBanner *)banner

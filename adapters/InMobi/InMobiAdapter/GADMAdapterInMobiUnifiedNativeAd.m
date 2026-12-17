@@ -16,7 +16,6 @@
 #import "GADMAdapterInMobiUnifiedNativeAd.h"
 
 #import <Foundation/Foundation.h>
-#include <stdatomic.h>
 
 #import "GADInMobiExtras.h"
 #import "GADMAdapterInMobiConstants.h"
@@ -53,21 +52,7 @@ static CGFloat const DefaultIconScale = 1.0;
                      completionHandler:
                          (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   _nativeAdConfig = adConfiguration;
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _nativeRenderCompletionHandler =
-      ^id<GADMediationNativeAdEventDelegate>(id<GADMediationNativeAd> nativeAd, NSError *error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(nativeAd, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _nativeRenderCompletionHandler = completionHandler;
 
   GADMAdapterInMobiUnifiedNativeAd *__weak weakSelf = self;
   NSString *accountID = _nativeAdConfig.credentials.settings[GADMAdapterInMobiAccountID];
@@ -82,7 +67,7 @@ static CGFloat const DefaultIconScale = 1.0;
               if (error) {
                 GADMAdapterInMobiLog(@"InMobi SDK failed to initialize with error: %@",
                                      error.localizedDescription);
-                strongSelf->_nativeRenderCompletionHandler(nil, error);
+                [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
                 return;
               }
 
@@ -98,7 +83,7 @@ static CGFloat const DefaultIconScale = 1.0;
     NSError *error = GADMAdapterInMobiErrorWithCodeAndDescription(
         GADMAdapterInMobiErrorInvalidServerParameters,
         @"GADMediationAdapterInMobi -  Error : Placement ID not specified.");
-    _nativeRenderCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -146,12 +131,12 @@ static CGFloat const DefaultIconScale = 1.0;
 
 - (void)nativeDidFinishLoading:(nonnull IMNative *)native {
   GADMAdapterInMobiLog(@"InMobi SDK loaded a native ad successfully.");
-    [self notifyCompletion];
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)native:(nonnull IMNative *)native didFailToLoadWithError:(nonnull IMRequestStatus *)error {
   GADMAdapterInMobiLog(@"InMobi SDK failed to load native ad");
-  _nativeRenderCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)nativeWillPresentScreen:(nonnull IMNative *)native {
@@ -225,8 +210,17 @@ static CGFloat const DefaultIconScale = 1.0;
 
 #pragma mark - Completion
 
-- (void)notifyCompletion {
-  _nativeAdEventDelegate = _nativeRenderCompletionHandler(self, nil);
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationNativeAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _nativeRenderCompletionHandler;
+    _nativeRenderCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _nativeAdEventDelegate = completionHandler(ad, error);
+  }
 }
 
 #pragma mark - Helpers
