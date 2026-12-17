@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #import "GADPangleBannerRenderer.h"
-#include <stdatomic.h>
 #import "GADMAdapterPangleUtils.h"
 #import "GADMediationAdapterPangleConstants.h"
 #import "GADPangleNetworkExtras.h"
@@ -34,28 +33,18 @@
 - (void)renderBannerForAdConfiguration:(nonnull GADMediationBannerAdConfiguration *)adConfiguration
                      completionHandler:
                          (nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _loadCompletionHandler = ^id<GADMediationBannerAdEventDelegate>(
-      _Nullable id<GADMediationBannerAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterPanglePlacementID];
   if (!placementId.length) {
     NSError *error = GADMAdapterPangleErrorWithCodeAndDescription(
         GADPangleErrorInvalidServerParameters,
         [NSString stringWithFormat:@"%@ cannot be nil.", GADMAdapterPanglePlacementID]);
-    _loadCompletionHandler(nil, error);
+    GADMediationBannerLoadCompletionHandler loadCompletionHandler =
+        [self takeLoadCompletionHandler];
+    if (loadCompletionHandler) {
+      loadCompletionHandler(nil, error);
+    }
     return;
   }
 
@@ -76,8 +65,14 @@
                   return;
                 }
 
+                GADMediationBannerLoadCompletionHandler loadCompletionHandler =
+                    [strongSelf takeLoadCompletionHandler];
+                if (!loadCompletionHandler) {
+                  return;
+                }
+
                 if (loadError) {
-                  strongSelf->_loadCompletionHandler(nil, loadError);
+                  loadCompletionHandler(nil, loadError);
                   return;
                 }
 
@@ -88,11 +83,16 @@
 
                 strongSelf->_bannerAd = bannerAd;
                 strongSelf->_bannerAd.delegate = strongSelf;
-
-                if (strongSelf->_loadCompletionHandler) {
-                  strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
-                }
+                strongSelf->_delegate = loadCompletionHandler(strongSelf, nil);
               }];
+}
+
+- (nullable GADMediationBannerLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationBannerLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
 }
 
 + (PAGBannerAdSize)bannerSizeFromGADAdSize:(GADAdSize)gadAdSize {

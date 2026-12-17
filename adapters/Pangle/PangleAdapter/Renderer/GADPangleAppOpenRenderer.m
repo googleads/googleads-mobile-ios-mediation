@@ -14,7 +14,6 @@
 
 #import "GADPangleAppOpenRenderer.h"
 #import <PAGAdSDK/PAGAdSDK.h>
-#include <stdatomic.h>
 #import "GADMAdapterPangleUtils.h"
 #import "GADMediationAdapterPangleConstants.h"
 
@@ -35,29 +34,18 @@
             (nonnull GADMediationAppOpenAdConfiguration *)adConfiguration
                         completionHandler:
                             (nonnull GADMediationAppOpenLoadCompletionHandler)completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationAppOpenLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-
-  _loadCompletionHandler = ^id<GADMediationAppOpenAdEventDelegate> _Nullable(
-      _Nullable id<GADMediationAppOpenAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationAppOpenAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterPanglePlacementID];
   if (!placementId.length) {
     NSError *error = GADMAdapterPangleErrorWithCodeAndDescription(
         GADPangleErrorInvalidServerParameters,
         [NSString stringWithFormat:@"%@ cannot be nil.", GADMAdapterPanglePlacementID]);
-    _loadCompletionHandler(nil, error);
+    GADMediationAppOpenLoadCompletionHandler loadCompletionHandler =
+        [self takeLoadCompletionHandler];
+    if (loadCompletionHandler) {
+      loadCompletionHandler(nil, error);
+    }
     return;
   }
 
@@ -76,20 +64,29 @@
                     return;
                   }
 
+                  GADMediationAppOpenLoadCompletionHandler loadCompletionHandler =
+                      [strongSelf takeLoadCompletionHandler];
+                  if (!loadCompletionHandler) {
+                    return;
+                  }
+
                   if (error) {
-                    if (strongSelf->_loadCompletionHandler) {
-                      strongSelf->_loadCompletionHandler(nil, error);
-                    }
+                    loadCompletionHandler(nil, error);
                     return;
                   }
 
                   strongSelf->_appOpenAd = appOpenAd;
                   strongSelf->_appOpenAd.delegate = strongSelf;
-
-                  if (strongSelf->_loadCompletionHandler) {
-                    strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
-                  }
+                  strongSelf->_delegate = loadCompletionHandler(strongSelf, nil);
                 }];
+}
+
+- (nullable GADMediationAppOpenLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationAppOpenLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
 }
 
 #pragma mark - GADMediationAppOpenAd

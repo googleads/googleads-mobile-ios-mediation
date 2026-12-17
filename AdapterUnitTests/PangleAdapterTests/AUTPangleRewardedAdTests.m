@@ -300,4 +300,48 @@
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadCallbackPreservesEventDelegate {
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{GADMAdapterPanglePlacementID : @"ID"};
+  AUTKMediationRewardedAdConfiguration *configuration =
+      [[AUTKMediationRewardedAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  configuration.bidResponse = @"bidResponse";
+  __block void (^capturedCompletionHandler)(PAGRewardedAd *_Nullable rewardedAd,
+                                            NSError *_Nullable error);
+  OCMStub(ClassMethod([_ad loadAdWithSlotID:@"ID"
+                                    request:_request
+                          completionHandler:OCMOCK_ANY]))
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(PAGRewardedAd *_Nullable rewardedAd,
+                                                      NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:4];
+        capturedCompletionHandler = completionHandler;
+        completionHandler(self->_ad, nil);
+      });
+  AUTKMediationRewardedAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadRewardedAd(_adapter, configuration);
+  id duplicateAd = OCMClassMock([PAGRewardedAd class]);
+  OCMReject([duplicateAd setDelegate:OCMOCK_ANY]);
+  OCMReject([duplicateAd presentFromRootViewController:OCMOCK_ANY]);
+  UIViewController *viewController = [[UIViewController alloc] init];
+  OCMExpect([_ad presentFromRootViewController:viewController]);
+  id<PAGRewardedAdDelegate> adDelegate = (id<PAGRewardedAdDelegate>)eventDelegate.rewardedAd;
+
+  capturedCompletionHandler(duplicateAd, nil);
+  [eventDelegate.rewardedAd presentFromViewController:viewController];
+  [adDelegate adDidShow:_ad];
+  [adDelegate adDidClick:_ad];
+  [adDelegate rewardedAd:_ad userDidEarnReward:OCMOCK_ANY];
+  [adDelegate adDidDismiss:_ad];
+
+  OCMVerifyAll(_ad);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+  [duplicateAd stopMocking];
+}
+
 @end

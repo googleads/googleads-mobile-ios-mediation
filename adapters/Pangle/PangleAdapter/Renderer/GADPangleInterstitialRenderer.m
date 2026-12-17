@@ -14,7 +14,6 @@
 
 #import "GADPangleInterstitialRenderer.h"
 #import <PAGAdSDK/PAGAdSDK.h>
-#include <stdatomic.h>
 #import "GADMAdapterPangleUtils.h"
 #import "GADMediationAdapterPangleConstants.h"
 #import "GADPangleNetworkExtras.h"
@@ -36,28 +35,18 @@
             (nonnull GADMediationInterstitialAdConfiguration *)adConfiguration
                            completionHandler:(nonnull GADMediationInterstitialLoadCompletionHandler)
                                                  completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationInterstitialLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _loadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-      _Nullable id<GADMediationInterstitialAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterPanglePlacementID];
   if (!placementId.length) {
     NSError *error = GADMAdapterPangleErrorWithCodeAndDescription(
         GADPangleErrorInvalidServerParameters,
         [NSString stringWithFormat:@"%@ cannot be nil.", GADMAdapterPanglePlacementID]);
-    _loadCompletionHandler(nil, error);
+    GADMediationInterstitialLoadCompletionHandler loadCompletionHandler =
+        [self takeLoadCompletionHandler];
+    if (loadCompletionHandler) {
+      loadCompletionHandler(nil, error);
+    }
     return;
   }
 
@@ -77,20 +66,29 @@
           return;
         }
 
+        GADMediationInterstitialLoadCompletionHandler loadCompletionHandler =
+            [strongSelf takeLoadCompletionHandler];
+        if (!loadCompletionHandler) {
+          return;
+        }
+
         if (error) {
-          if (strongSelf->_loadCompletionHandler) {
-            strongSelf->_loadCompletionHandler(nil, error);
-          }
+          loadCompletionHandler(nil, error);
           return;
         }
 
         strongSelf->_interstitialAd = interstitialAd;
         strongSelf->_interstitialAd.delegate = strongSelf;
-
-        if (strongSelf->_loadCompletionHandler) {
-          strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
-        }
+        strongSelf->_delegate = loadCompletionHandler(strongSelf, nil);
       }];
+}
+
+- (nullable GADMediationInterstitialLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationInterstitialLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
 }
 
 #pragma mark - GADMediationInterstitialAd

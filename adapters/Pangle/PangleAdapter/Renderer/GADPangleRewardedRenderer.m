@@ -14,7 +14,6 @@
 
 #import "GADPangleRewardedRenderer.h"
 #import <PAGAdSDK/PAGAdSDK.h>
-#include <stdatomic.h>
 #import "GADMAdapterPangleUtils.h"
 #import "GADMediationAdapterPangleConstants.h"
 #import "GADPangleNetworkExtras.h"
@@ -36,28 +35,18 @@
             (nonnull GADMediationRewardedAdConfiguration *)adConfiguration
                          completionHandler:
                              (nonnull GADMediationRewardedLoadCompletionHandler)completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _loadCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-      _Nullable id<GADMediationRewardedAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationRewardedAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterPanglePlacementID];
   if (!placementId.length) {
     NSError *error = GADMAdapterPangleErrorWithCodeAndDescription(
         GADPangleErrorInvalidServerParameters,
         [NSString stringWithFormat:@"%@ cannot be nil.", GADMAdapterPanglePlacementID]);
-    _loadCompletionHandler(nil, error);
+    GADMediationRewardedLoadCompletionHandler loadCompletionHandler =
+        [self takeLoadCompletionHandler];
+    if (loadCompletionHandler) {
+      loadCompletionHandler(nil, error);
+    }
     return;
   }
 
@@ -75,20 +64,29 @@
                     return;
                   }
 
+                  GADMediationRewardedLoadCompletionHandler loadCompletionHandler =
+                      [strongSelf takeLoadCompletionHandler];
+                  if (!loadCompletionHandler) {
+                    return;
+                  }
+
                   if (error) {
-                    if (strongSelf->_loadCompletionHandler) {
-                      strongSelf->_loadCompletionHandler(nil, error);
-                    }
+                    loadCompletionHandler(nil, error);
                     return;
                   }
 
                   strongSelf->_rewardedAd = rewardedAd;
                   strongSelf->_rewardedAd.delegate = strongSelf;
-
-                  if (strongSelf->_loadCompletionHandler) {
-                    strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
-                  }
+                  strongSelf->_delegate = loadCompletionHandler(strongSelf, nil);
                 }];
+}
+
+- (nullable GADMediationRewardedLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationRewardedLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
 }
 
 #pragma mark - GADMediationRewardedAd

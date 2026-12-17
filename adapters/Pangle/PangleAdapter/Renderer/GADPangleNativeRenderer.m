@@ -14,7 +14,6 @@
 
 #import "GADPangleNativeRenderer.h"
 #import <PAGAdSDK/PAGAdSDK.h>
-#include <stdatomic.h>
 #import "GADMAdapterPangleUtils.h"
 #import "GADMediationAdapterPangleConstants.h"
 
@@ -38,28 +37,18 @@
             (nonnull GADMediationNativeAdConfiguration *)adConfiguration
                        completionHandler:
                            (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
-  __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-      [completionHandler copy];
-  _loadCompletionHandler = ^id<GADMediationNativeAdEventDelegate>(
-      _Nullable id<GADMediationNativeAd> ad, NSError *_Nullable error) {
-    if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-      return nil;
-    }
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalCompletionHandler) {
-      delegate = originalCompletionHandler(ad, error);
-    }
-    originalCompletionHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   NSString *placementId = adConfiguration.credentials.settings[GADMAdapterPanglePlacementID] ?: @"";
   if (!placementId.length) {
     NSError *error = GADMAdapterPangleErrorWithCodeAndDescription(
         GADPangleErrorInvalidServerParameters,
         [NSString stringWithFormat:@"%@ cannot be nil.", GADMAdapterPanglePlacementID]);
-    _loadCompletionHandler(nil, error);
+    GADMediationNativeLoadCompletionHandler loadCompletionHandler =
+        [self takeLoadCompletionHandler];
+    if (loadCompletionHandler) {
+      loadCompletionHandler(nil, error);
+    }
     return;
   }
 
@@ -78,10 +67,14 @@
                    return;
                  }
 
+                 GADMediationNativeLoadCompletionHandler loadCompletionHandler =
+                     [strongSelf takeLoadCompletionHandler];
+                 if (!loadCompletionHandler) {
+                   return;
+                 }
+
                  if (error) {
-                   if (strongSelf->_loadCompletionHandler) {
-                     strongSelf->_loadCompletionHandler(nil, error);
-                   }
+                   loadCompletionHandler(nil, error);
                    return;
                  }
 
@@ -91,16 +84,25 @@
                  strongSelf->_nativeAd.delegate = strongSelf;
                  strongSelf->_nativeAd.rootViewController = adConfiguration.topViewController;
 
-                 [strongSelf loadRequiredNativeData];
+                 [strongSelf loadRequiredNativeDataWithCompletionHandler:loadCompletionHandler];
                }];
 }
 
-- (void)loadRequiredNativeData {
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationNativeLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)loadRequiredNativeDataWithCompletionHandler:
+    (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
   GADPangleNativeRenderer *__weak weakSelf = self;
   void (^localBlock)(void) = ^{
     GADPangleNativeRenderer *strongSelf = weakSelf;
-    if (strongSelf && strongSelf->_loadCompletionHandler) {
-      strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+    if (strongSelf) {
+      strongSelf->_delegate = completionHandler(strongSelf, nil);
     }
   };
 

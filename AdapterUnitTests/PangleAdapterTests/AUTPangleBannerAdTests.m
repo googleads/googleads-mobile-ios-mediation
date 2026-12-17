@@ -392,4 +392,44 @@
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testRepeatedLoadCallbackPreservesEventDelegate {
+  OCMStub(ClassMethod([_request requestWithBannerSize:kPAGBannerSize320x50])).andReturn(_request);
+  UIView *expectedView = [[UIView alloc] init];
+  OCMStub([_ad bannerView]).andReturn(expectedView);
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{GADMAdapterPanglePlacementID : @"ID"};
+  AUTKMediationBannerAdConfiguration *configuration =
+      [[AUTKMediationBannerAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  configuration.adSize = GADAdSizeBanner;
+  configuration.bidResponse = @"bidResponse";
+  __block void (^capturedCompletionHandler)(PAGBannerAd *_Nullable bannerAd,
+                                            NSError *_Nullable error);
+  OCMStub(ClassMethod([_ad loadAdWithSlotID:@"ID"
+                                    request:_request
+                          completionHandler:OCMOCK_ANY]))
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(PAGBannerAd *_Nullable bannerAd,
+                                                      NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:4];
+        capturedCompletionHandler = completionHandler;
+        completionHandler(self->_ad, nil);
+      });
+  AUTKMediationBannerAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadBannerAd(_adapter, configuration);
+  id duplicateAd = OCMClassMock([PAGBannerAd class]);
+  OCMReject([duplicateAd setDelegate:OCMOCK_ANY]);
+  OCMReject([duplicateAd setRootViewController:OCMOCK_ANY]);
+  id<PAGBannerAdDelegate> adDelegate = (id<PAGBannerAdDelegate>)eventDelegate.bannerAd;
+
+  capturedCompletionHandler(duplicateAd, nil);
+  [adDelegate adDidShow:_ad];
+  [adDelegate adDidClick:_ad];
+
+  XCTAssertEqualObjects([eventDelegate.bannerAd view], expectedView);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  [duplicateAd stopMocking];
+}
+
 @end
