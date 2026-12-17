@@ -43,10 +43,6 @@ void GADMAdapterChartboostMapTableRemoveObjectForKey(NSMapTable *_Nullable mapTa
 void GADMAdapterChartboostMapTableSetObjectForKey(NSMapTable *_Nonnull mapTable,
                                                   id<NSCopying> _Nullable key, id _Nullable value);
 
-/// Returns a valid Chartboost ad location string from the given |connector|.
-NSString *_Nonnull GADMAdapterChartboostLocationFromConnector(
-    id<GADMAdNetworkConnector> _Nonnull connector);
-
 /// Returns a valid Chartboost ad location string from the given ad configuration.
 NSString *_Nonnull GADMAdapterChartboostLocationFromAdConfiguration(
     GADMediationAdConfiguration *_Nonnull adConfiguration);
