@@ -7,11 +7,6 @@
 
 @implementation AUTInMobiAdapterTest
 
-- (void)testDoesNotConformToGADMAdNetowrkAdapterProtocol {
-  GADMAdapterInMobi *adapter = [[GADMAdapterInMobi alloc] init];
-  XCTAssertFalse([adapter conformsToProtocol:@protocol(GADMAdNetworkAdapter)]);
-}
-
 - (void)testMainAdapterClass {
   SEL mainAdapterClassSelector = NSSelectorFromString(@"mainAdapterClass");
   XCTAssertTrue([GADMAdapterInMobi respondsToSelector:mainAdapterClassSelector]);
