@@ -182,6 +182,34 @@ typedef void (^AUTChartboostSetUpCompletionBlock)(CHBStartError *);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testRewardedRepeatedDidCachePreservesEventDelegate {
+  [self mockSuccessfulAppStart];
+  OCMStub([_rewardedAdMock isCached]).andReturn(YES);
+  UIViewController *controller = [[UIViewController alloc] init];
+  OCMStub([_rewardedAdMock showFromViewController:controller]).andDo(^(NSInvocation *invocation) {
+    [self->_rewardedDelegate didShowAd:[[CHBShowEvent alloc] init] error:nil];
+  });
+  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAdWithLocation:@"ad_location"];
+
+  // Simulate a duplicate load-success callback from the Chartboost SDK.
+  [_rewardedDelegate didCacheAd:[[CHBCacheEvent alloc] init] error:nil];
+  [_rewardedDelegate presentFromViewController:controller];
+  [_rewardedDelegate willShowAd:OCMOCK_ANY];
+  [_rewardedDelegate didRecordImpression:OCMOCK_ANY];
+  [_rewardedDelegate didEarnReward:[[CHBRewardEvent alloc] init]];
+  [_rewardedDelegate didClickAd:[[CHBClickEvent alloc] init] error:nil];
+  [_rewardedDelegate didDismissAd:[[CHBDismissEvent alloc] init]];
+
+  XCTAssertNil(eventDelegate.didFailToPresentError);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testClick {
   [self mockSuccessfulAppStart];
   OCMStub([_rewardedAdMock isCached]).andReturn(YES);

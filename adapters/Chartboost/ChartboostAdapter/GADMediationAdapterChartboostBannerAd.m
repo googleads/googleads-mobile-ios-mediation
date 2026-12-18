@@ -20,8 +20,6 @@
 #import "ChartboostSDK.h"
 #endif
 
-#include <stdatomic.h>
-
 #import "ChartboostAdapter-Swift.h"
 #import "GADMAdapterChartboostUtils.h"
 
@@ -48,22 +46,7 @@
   self = [super init];
   if (self) {
     _adConfig = adConfiguration;
-
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationBannerLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-    _completionHandler =
-        ^id<GADMediationBannerAdEventDelegate>(id<GADMediationBannerAd> bannerAd, NSError *error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationBannerAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(bannerAd, error);
-      }
-      originalCompletionHandler = nil;
-      return delegate;
-    };
+    _completionHandler = completionHandler;
   }
   return self;
 }
@@ -79,7 +62,7 @@
     NSError *error = GADMAdapterChartboostErrorWithCodeAndDescription(
         GADMAdapterChartboostErrorInvalidServerParameters,
         @"App ID and/or App Signature cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -90,7 +73,7 @@
             [GADMAdapterChartboostConstants minimumOSVersion]];
     NSError *error = GADMAdapterChartboostErrorWithCodeAndDescription(
         GADMAdapterChartboostErrorMinimumOSVersion, logMessage);
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -99,7 +82,7 @@
   CHBBannerSize chartboostAdSize =
       GADMAdapterChartboostBannerSizeFromAdSize(_adConfig.adSize, &error);
   if (error) {
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithError:error];
     return;
   }
 
@@ -115,7 +98,7 @@
 
                     if (cbError) {
                       NSLog(@"Failed to initialize Chartboost SDK: %@", cbError);
-                      strongSelf->_completionHandler(nil, cbError);
+                      [strongSelf callLoadCompletionHandlerIfNeededWithError:cbError];
                       return;
                     }
 
@@ -126,6 +109,22 @@
                                                                  delegate:strongSelf];
                     [strongSelf->_banner cache];
                   }];
+}
+
+- (nullable GADMediationBannerLoadCompletionHandler)takeLoadCompletionHandler {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _completionHandler;
+    _completionHandler = nil;
+  }
+  return completionHandler;
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
 }
 
 #pragma mark - GADMediationBannerAd Methods
@@ -140,12 +139,17 @@
   if (error) {
     NSError *loadError = [GADMChartboostError errorForCacheError:error];
     NSLog(@"Failed to load banner ad from Chartboost: %@", loadError.localizedDescription);
-    _completionHandler(nil, loadError);
+    [self callLoadCompletionHandlerIfNeededWithError:loadError];
+    return;
+  }
+
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (!completionHandler) {
     return;
   }
 
   [_banner showFromViewController:_adConfig.topViewController];
-  _adEventDelegate = _completionHandler(self, nil);
+  _adEventDelegate = completionHandler(self, nil);
 }
 
 - (void)didShowAd:(CHBShowEvent *)event error:(nullable CHBShowError *)error {

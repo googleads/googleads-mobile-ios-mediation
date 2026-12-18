@@ -263,6 +263,24 @@ typedef void (^AUTChartboostSetUpCompletionBlock)(CHBStartError *);
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedDidCachePreservesEventDelegate {
+  [self mockSuccessfulAppStart];
+  __block NSInteger showInvokeCount = 0;
+  OCMStub([_bannerAdMock showFromViewController:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    showInvokeCount += 1;
+  });
+  AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadAdWithLocation:@"ad_location"];
+
+  // Simulate a duplicate load-success callback from the Chartboost SDK.
+  [_bannerDelegate didCacheAd:[[CHBCacheEvent alloc] init] error:nil];
+  [_bannerDelegate didRecordImpression:OCMOCK_ANY];
+  [_bannerDelegate didClickAd:[[CHBClickEvent alloc] init] error:nil];
+
+  XCTAssertEqual(showInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
 - (void)testClickWithError {
   [self mockSuccessfulAppStart];
   OCMStub([_bannerAdMock isCached]).andReturn(YES);

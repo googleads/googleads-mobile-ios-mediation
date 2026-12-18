@@ -20,8 +20,6 @@
 #import "ChartboostSDK.h"
 #endif
 
-#include <stdatomic.h>
-
 #import "ChartboostAdapter-Swift.h"
 #import "GADMAdapterChartboostUtils.h"
 
@@ -48,22 +46,7 @@
   self = [super init];
   if (self) {
     _adConfig = adConfiguration;
-
-    __block atomic_flag completionHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationRewardedLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-    _completionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-        id<GADMediationRewardedAd> rewardedAd, NSError *error) {
-      if (atomic_flag_test_and_set(&completionHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationRewardedAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(rewardedAd, error);
-      }
-      originalCompletionHandler = nil;
-      return delegate;
-    };
+    _completionHandler = completionHandler;
   }
   return self;
 }
@@ -79,7 +62,7 @@
     NSError *error = GADMAdapterChartboostErrorWithCodeAndDescription(
         GADMAdapterChartboostErrorInvalidServerParameters,
         @"App ID and/or App Signature cannot be nil.");
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -90,7 +73,7 @@
             [GADMAdapterChartboostConstants minimumOSVersion]];
     NSError *error = GADMAdapterChartboostErrorWithCodeAndDescription(
         GADMAdapterChartboostErrorMinimumOSVersion, logMessage);
-    _completionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
 
@@ -106,7 +89,7 @@
 
                     if (cbError) {
                       NSLog(@"Failed to initialize Chartboost SDK: %@", cbError);
-                      strongSelf->_completionHandler(nil, cbError);
+                      [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:cbError];
                       return;
                     }
 
@@ -128,17 +111,30 @@
   [_rewardedAd showFromViewController:viewController];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _completionHandler;
+    _completionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _adEventDelegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - CHBRewardedDelegate Methods
 
 - (void)didCacheAd:(CHBCacheEvent *)event error:(nullable CHBCacheError *)error {
   if (error) {
     NSError *loadError = [GADMChartboostError errorForCacheError:error];
     NSLog(@"Failed to load rewarded ad from Chartboost: %@", loadError.localizedDescription);
-    _completionHandler(nil, loadError);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:loadError];
     return;
   }
 
-  _adEventDelegate = _completionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)willShowAd:(CHBShowEvent *)event {

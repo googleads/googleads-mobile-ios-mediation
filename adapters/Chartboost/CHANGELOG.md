@@ -9,6 +9,7 @@
   "com.google.mediation.chartboost".
 - Deprecated `GADMAdapterChartboostErrorInitializationFailure`. It will be
   removed in a future adapter release.
+- Fixed an issue where repeated ad load callbacks from the Chartboost SDK could overwrite the ad event delegate with `nil`.
 
 #### [Version 9.14.2.0](https://dl.google.com/googleadmobadssdk/mediation/ios/chartboost/ChartboostAdapter-9.14.2.0.zip)
 - Verified compatibility with Chartboost SDK version 9.14.2.

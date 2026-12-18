@@ -189,6 +189,32 @@ typedef void (^AUTChartboostSetUpCompletionBlock)(CHBStartError *);
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
+- (void)testInterstitialRepeatedDidCachePreservesEventDelegate {
+  [self mockSuccessfulAppStart];
+  OCMStub([_interstitialAdMock isCached]).andReturn(YES);
+  UIViewController *controller = [[UIViewController alloc] init];
+  OCMStub([_interstitialAdMock showFromViewController:controller])
+      .andDo(^(NSInvocation *invocation) {
+        [self->_interstitialDelegate didShowAd:[[CHBShowEvent alloc] init] error:nil];
+      });
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate =
+      [self loadAdWithLocation:@"ad_location"];
+
+  // Simulate a duplicate load-success callback from the Chartboost SDK.
+  [_interstitialDelegate didCacheAd:[[CHBCacheEvent alloc] init] error:nil];
+  [_interstitialDelegate willShowAd:OCMOCK_ANY];
+  [_interstitialDelegate presentFromViewController:controller];
+  [_interstitialDelegate didRecordImpression:OCMOCK_ANY];
+  [_interstitialDelegate didClickAd:[[CHBClickEvent alloc] init] error:nil];
+  [_interstitialDelegate didDismissAd:[[CHBDismissEvent alloc] init]];
+
+  XCTAssertNil(eventDelegate.didFailToPresentError);
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testClick {
   [self mockSuccessfulAppStart];
   OCMStub([_interstitialAdMock isCached]).andReturn(YES);
