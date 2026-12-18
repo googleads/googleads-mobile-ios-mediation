@@ -321,4 +321,27 @@ static NSString *const kBidResponse = @"bidResponse";
 
   XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
 }
+
+- (void)testRewardedAdRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadRewardedAndGetEventDelegate];
+  id<VungleRewardedDelegate> vungleRewardedDelegate =
+      (id<VungleRewardedDelegate>)eventDelegate.rewardedAd;
+
+  // Simulate a duplicate load-success callback from the Liftoff Monetize SDK.
+  [vungleRewardedDelegate rewardedAdDidLoad:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdWillPresent:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdDidPresent:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdDidTrackImpression:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdDidClick:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdDidRewardUser:_rewardedMock];
+  [vungleRewardedDelegate rewardedAdDidClose:_rewardedMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
 @end

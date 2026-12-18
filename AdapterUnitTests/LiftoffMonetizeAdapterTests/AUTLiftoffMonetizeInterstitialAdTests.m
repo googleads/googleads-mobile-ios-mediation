@@ -302,6 +302,25 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testInterstitialAdRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationInterstitialAdEventDelegate *eventDelegate =
+      [self loadInterstitialAndGetEventDelegate];
+  id<VungleInterstitialDelegate> vungleInterstitialDelegate =
+      (id<VungleInterstitialDelegate>)eventDelegate.interstitialAd;
+
+  // Simulate a duplicate load-success callback from the Liftoff Monetize SDK.
+  [vungleInterstitialDelegate interstitialAdDidLoad:_interstitialMock];
+  [vungleInterstitialDelegate interstitialAdWillPresent:_interstitialMock];
+  [vungleInterstitialDelegate interstitialAdDidTrackImpression:_interstitialMock];
+  [vungleInterstitialDelegate interstitialAdDidClick:_interstitialMock];
+  [vungleInterstitialDelegate interstitialAdDidClose:_interstitialMock];
+
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
+}
+
 - (void)testInterstitialAdWillLeaveApplicationDoesNotCrash {
   AUTKMediationInterstitialAdEventDelegate *eventDelegate =
       [self loadInterstitialAndGetEventDelegate];

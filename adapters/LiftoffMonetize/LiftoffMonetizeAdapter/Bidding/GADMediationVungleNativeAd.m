@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #import "GADMediationVungleNativeAd.h"
-#include <stdatomic.h>
 #import "GADMAdapterVungleConstants.h"
 #import "GADMAdapterVungleRouter.h"
 #import "GADMAdapterVungleUtils.h"
@@ -59,25 +58,7 @@
   self = [super init];
   if (self) {
     _adConfiguration = adConfiguration;
-
-    // Store the ad config and completion handler for later use.
-    __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationNativeLoadCompletionHandler originalCompletionHandler =
-        [completionHandler copy];
-
-    // Ensure the original completion handler is only called once, and is deallocated once called.
-    _adLoadCompletionHandler = ^id<GADMediationNativeAdEventDelegate>(
-        _Nullable id<GADMediationNativeAd> ad, NSError *_Nullable error) {
-      if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationNativeAdEventDelegate> delegate = nil;
-      if (originalCompletionHandler) {
-        delegate = originalCompletionHandler(ad, error);
-      }
-      originalCompletionHandler = nil;
-      return delegate;
-    };
+    _adLoadCompletionHandler = completionHandler;
   }
   return self;
 }
@@ -128,6 +109,22 @@
       break;
   }
   [_nativeAd load:_adConfiguration.bidResponse];
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationNativeAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    if (ad) {
+      _mediaView = [[MediaView alloc] init];
+    }
+    _delegate = completionHandler(ad, error);
+  }
 }
 
 #pragma mark - GADMediatedUnifiedNativeAd
@@ -230,17 +227,11 @@
 #pragma mark - VungleNativeAdDelegate
 
 - (void)nativeAdDidLoad:(nonnull VungleNative *)nativeAd {
-  if (_delegate) {
-    // Already invoked an ad load callback.
-    return;
-  }
-
-  _mediaView = [[MediaView alloc] init];
-  _delegate = _adLoadCompletionHandler(self, nil);
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)nativeAdDidFailToLoad:(nonnull VungleNative *)native withError:(nonnull NSError *)error {
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)nativeAdDidFailToPresent:(nonnull VungleNative *)native withError:(nonnull NSError *)error {
@@ -283,7 +274,7 @@
   if (isSuccess) {
     [self loadAd];
   } else {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
   }
 }
 

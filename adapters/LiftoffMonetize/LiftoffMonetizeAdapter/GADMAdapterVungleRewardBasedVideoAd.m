@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #import "GADMAdapterVungleRewardBasedVideoAd.h"
-#include <stdatomic.h>
 #import "GADMAdapterVungleConstants.h"
 #import "GADMAdapterVungleRouter.h"
 #import "GADMAdapterVungleUtils.h"
@@ -50,25 +49,7 @@
   self = [super init];
   if (self) {
     _adConfiguration = adConfiguration;
-
-    __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationRewardedLoadCompletionHandler origAdLoadHandler = [handler copy];
-
-    // Ensure the original completion handler is only called once, and is deallocated once called.
-    _adLoadCompletionHandler = ^id<GADMediationRewardedAdEventDelegate>(
-        id<GADMediationRewardedAd> rewardedAd, NSError *error) {
-      if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-        return nil;
-      }
-
-      id<GADMediationRewardedAdEventDelegate> delegate = nil;
-      if (origAdLoadHandler) {
-        delegate = origAdLoadHandler(rewardedAd, error);
-      }
-
-      origAdLoadHandler = nil;
-      return delegate;
-    };
+    _adLoadCompletionHandler = handler;
   }
   return self;
 }
@@ -111,17 +92,28 @@
   [_rewardedAd presentWith:viewController];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationRewardedAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationRewardedLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - VungleRewardedDelegate
 
 - (void)rewardedAdDidLoad:(nonnull VungleRewarded *)rewarded {
-  if (_adLoadCompletionHandler) {
-    _delegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)rewardedAdDidFailToLoad:(nonnull VungleRewarded *)rewarded
                       withError:(nonnull NSError *)error {
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)rewardedAdWillPresent:(nonnull VungleRewarded *)rewarded {
@@ -170,7 +162,7 @@
 
 - (void)initialized:(BOOL)isSuccess error:(nullable NSError *)error {
   if (!isSuccess) {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
   [self loadRewardedAd];

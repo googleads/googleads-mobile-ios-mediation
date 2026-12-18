@@ -290,6 +290,20 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testBannerAdRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAndGetEventDelegate];
+  id<VungleBannerViewDelegate> vungleBannerDelegate =
+      (id<VungleBannerViewDelegate>)eventDelegate.bannerAd;
+
+  // Simulate a duplicate load-success callback from the Liftoff Monetize SDK.
+  [vungleBannerDelegate bannerAdDidLoad:_bannerMock];
+  [vungleBannerDelegate bannerAdDidTrackImpression:_bannerMock];
+  [vungleBannerDelegate bannerAdDidClick:_bannerMock];
+
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
 - (void)testBannerAdWillLeaveApplicationDoesNotCrash {
   AUTKMediationBannerAdEventDelegate *eventDelegate = [self loadBannerAndGetEventDelegate];
   id<VungleBannerViewDelegate> vungleBannerDelegate =

@@ -302,6 +302,49 @@ static NSString *const kBidResponse = @"bidResponse";
   XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
 }
 
+- (void)testNativeAdRepeatedDidLoadPreservesEventDelegate {
+  AUTKMediationNativeAdEventDelegate *eventDelegate = [self loadNativeAdAndGetEventDelegate];
+  id<VungleNativeDelegate> vungleNativeDelegate = (id<VungleNativeDelegate>)eventDelegate.nativeAd;
+  UIView *initialMediaView = [eventDelegate.nativeAd mediaView];
+
+  // Simulate a duplicate load-success callback from the Liftoff Monetize SDK.
+  [vungleNativeDelegate nativeAdDidLoad:_nativeMock];
+  [vungleNativeDelegate nativeAdDidTrackImpression:_nativeMock];
+  [vungleNativeDelegate nativeAdDidClick:_nativeMock];
+
+  XCTAssertEqual([eventDelegate.nativeAd mediaView], initialMediaView);
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
+- (void)testNativeAdDidLoadAfterDidFailToLoadDoesNotCreateMediaView {
+  id vungleAdsClassMock = OCMClassMock([VungleAds class]);
+  OCMStub([vungleAdsClassMock isInitialized]).andReturn(YES);
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{GADMAdapterVunglePlacementID : kPlacementID};
+  AUTKMediationNativeAdConfiguration *configuration =
+      [[AUTKMediationNativeAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  OCMStub([_nativeMock initWithPlacementId:kPlacementID]).andReturn(_nativeMock);
+  __block id<VungleNativeDelegate> loadDelegate = nil;
+  OCMStub([_nativeMock setDelegate:[OCMArg any]]).andDo(^(NSInvocation *invocation) {
+    [invocation getArgument:&loadDelegate atIndex:2];
+  });
+  NSError *liftoffError =
+      [NSError errorWithDomain:@"liftoff.domain"
+                          code:1
+                      userInfo:@{NSLocalizedDescriptionKey : @"Native ad load failed."}];
+  OCMStub([_nativeMock load:[OCMArg any]]).andDo(^(NSInvocation *invocation) {
+    [loadDelegate nativeAdDidFailToLoad:self->_nativeMock withError:liftoffError];
+  });
+  AUTKWaitAndAssertLoadNativeAdFailure(_adapter, configuration, liftoffError);
+
+  // Simulate a late load-success callback after load failure.
+  [loadDelegate nativeAdDidLoad:_nativeMock];
+
+  XCTAssertNil([(id<GADMediationNativeAd>)loadDelegate mediaView]);
+}
+
 - (void)testHeadlineReturnsLiftoffNativeAdTitle {
   AUTKMediationNativeAdEventDelegate *eventDelegate = [self loadNativeAdAndGetEventDelegate];
   NSString *nativeAdTitle = @"Ad title";

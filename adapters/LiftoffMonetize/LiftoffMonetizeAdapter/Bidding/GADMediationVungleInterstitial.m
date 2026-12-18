@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #import "GADMediationVungleInterstitial.h"
-#include <stdatomic.h>
 #import "GADMAdapterVungleConstants.h"
 #import "GADMAdapterVungleDelegate.h"
 #import "GADMAdapterVungleRouter.h"
@@ -51,24 +50,7 @@
     _adConfiguration = adConfiguration;
     self.desiredPlacement =
         [GADMAdapterVungleUtils findPlacement:adConfiguration.credentials.settings];
-
-    __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationInterstitialLoadCompletionHandler origAdLoadHandler =
-        [completionHandler copy];
-
-    /// Ensure the original completion handler is only called once, and is deallocated once called.
-    _adLoadCompletionHandler = ^id<GADMediationInterstitialAdEventDelegate>(
-        id<GADMediationInterstitialAd> ad, NSError *error) {
-      if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationInterstitialAdEventDelegate> delegate = nil;
-      if (origAdLoadHandler) {
-        delegate = origAdLoadHandler(ad, error);
-      }
-      origAdLoadHandler = nil;
-      return delegate;
-    };
+    _adLoadCompletionHandler = completionHandler;
   }
   return self;
 }
@@ -102,17 +84,28 @@
   [_interstitialAd load:_adConfiguration.bidResponse];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationInterstitialAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationInterstitialLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - VungleInterstitialDelegate
 
 - (void)interstitialAdDidLoad:(nonnull VungleInterstitial *)interstitial {
-  if (_adLoadCompletionHandler) {
-    _delegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)interstitialAdDidFailToLoad:(nonnull VungleInterstitial *)interstitial
                           withError:(nonnull NSError *)error {
-  _adLoadCompletionHandler(nil, error);
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
 }
 
 - (void)interstitialAdWillPresent:(nonnull VungleInterstitial *)interstitial {
@@ -152,7 +145,7 @@
 
 - (void)initialized:(BOOL)isSuccess error:(nullable NSError *)error {
   if (!isSuccess) {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
   [self loadAd];

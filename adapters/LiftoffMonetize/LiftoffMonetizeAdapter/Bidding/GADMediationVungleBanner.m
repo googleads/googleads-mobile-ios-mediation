@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #import "GADMediationVungleBanner.h"
-#include <stdatomic.h>
 #import "GADMAdapterVungleConstants.h"
 #import "GADMAdapterVungleDelegate.h"
 #import "GADMAdapterVungleRouter.h"
@@ -60,22 +59,7 @@
 
     self.desiredPlacement =
         [GADMAdapterVungleUtils findPlacement:adConfiguration.credentials.settings];
-
-    __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-    __block GADMediationBannerLoadCompletionHandler origAdLoadHandler = [completionHandler copy];
-    /// Ensure the original completion handler is only called once, and is deallocated once called.
-    _adLoadCompletionHandler =
-        ^id<GADMediationBannerAdEventDelegate>(id<GADMediationBannerAd> ad, NSError *error) {
-      if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-        return nil;
-      }
-      id<GADMediationBannerAdEventDelegate> delegate = nil;
-      if (origAdLoadHandler) {
-        delegate = origAdLoadHandler(ad, error);
-      }
-      origAdLoadHandler = nil;
-      return delegate;
-    };
+    _adLoadCompletionHandler = completionHandler;
   }
   return self;
 }
@@ -107,12 +91,23 @@
   [_bannerAdView load:_adConfiguration.bidResponse];
 }
 
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationBannerAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _adLoadCompletionHandler;
+    _adLoadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
+  }
+}
+
 #pragma mark - VungleBannerViewDelegate
 
 - (void)bannerAdDidLoad:(VungleBannerView *)bannerView {
-  if (_adLoadCompletionHandler) {
-    _delegate = _adLoadCompletionHandler(self, nil);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:self error:nil];
 }
 
 - (void)bannerAdDidFail:(VungleBannerView *)bannerView withError:(NSError *)withError {
@@ -124,9 +119,7 @@
 
   // If the delegate is nil, it means that load hasn't succeeded yet; hence,
   // this error is associated with loading a banner ad.
-  if (_adLoadCompletionHandler) {
-    _adLoadCompletionHandler(nil, withError);
-  }
+  [self callLoadCompletionHandlerIfNeededWithAd:nil error:withError];
 }
 
 - (void)bannerAdWillPresent:(VungleBannerView *)bannerView {
@@ -163,7 +156,7 @@
 
 - (void)initialized:(BOOL)isSuccess error:(nullable NSError *)error {
   if (!isSuccess) {
-    _adLoadCompletionHandler(nil, error);
+    [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
     return;
   }
   [self loadAd];
