@@ -1,8 +1,16 @@
 ## DT Exchange iOS Mediation Adapter Changelog
 
-#### Version 8.5.4.0 (In progress)
+#### Next Version
+- Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could replace native ad assets or add duplicate banner layout constraints.
+
+#### [Version 8.5.4.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.4.0.zip)
+- Verified compatibility with DT Exchange SDK version 8.5.4.
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
-- Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could overwrite the ad event delegate with `nil`, replace native ad assets, or add duplicate banner layout constraints.
+- Fixed an issue where repeated ad load callbacks from the DT Exchange SDK could overwrite the ad event delegate with `nil`.
+
+Built and tested with:
+- Google Mobile Ads SDK version 13.13.0.
+- DT Exchange SDK version 8.5.4.
 
 #### [Version 8.5.3.0](https://dl.google.com/googleadmobadssdk/mediation/ios/dtexchange/DTExchangeAdapter-8.5.3.0.zip)
 - Verified compatibility with DT Exchange SDK version 8.5.3.
