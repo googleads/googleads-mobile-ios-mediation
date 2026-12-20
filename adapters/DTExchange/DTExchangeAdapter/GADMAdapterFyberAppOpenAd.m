@@ -18,8 +18,6 @@
 // IAAppOpenAd is a Swift API; the umbrella header doesn't include the generated interface.
 #import <IASDKCore/IASDKCore-Swift.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterFyberConstants.h"
 #import "GADMAdapterFyberUtils.h"
 
@@ -52,24 +50,7 @@
 
 - (void)loadAppOpenAdWithCompletionHandler:
     (GADMediationAppOpenLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationAppOpenLoadCompletionHandler originalAdLoadHandler = [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler = ^id<GADMediationAppOpenAdEventDelegate>(
-      id<GADMediationAppOpenAd> appOpenAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationAppOpenAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(appOpenAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberAppOpenAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -88,7 +69,7 @@
         if (error) {
           GADMAdapterFyberLog(@"Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
@@ -106,7 +87,7 @@
       NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
           GADMAdapterFyberErrorInvalidServerParameters, @"Missing or Invalid Spot ID.");
       GADMAdapterFyberLog(@"%@", error.localizedDescription);
-      _loadCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithAd:nil error:error];
       return;
     }
 
@@ -128,13 +109,13 @@
 
         if (!appOpenAd) {
           GADMAdapterFyberLog(@"Failed to load app open ad: %@", error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithAd:nil error:error];
           return;
         }
 
         strongSelf->_appOpenAd = appOpenAd;
         appOpenAd.delegate = strongSelf;
-        strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+        [strongSelf callLoadCompletionHandlerIfNeededWithAd:strongSelf error:nil];
       };
 
   if (bidResponse) {
@@ -144,6 +125,19 @@
                       completion:completion];
   } else {
     [IAAppOpenAd loadWithRequest:request completion:completion];
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithAd:(nullable id<GADMediationAppOpenAd>)ad
+                                          error:(nullable NSError *)error {
+  GADMediationAppOpenLoadCompletionHandler completionHandler;
+  @synchronized(self) {
+    completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+  }
+
+  if (completionHandler) {
+    _delegate = completionHandler(ad, error);
   }
 }
 
