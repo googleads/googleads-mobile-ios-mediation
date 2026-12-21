@@ -100,8 +100,7 @@ public class GADMAdapterAppLovinUtils: NSObject {
 
   /// Always set to true.
   ///
-  /// TODO: Remove the code branches for the case where this is false since this is
-  /// always true now.
+  /// TODO: Remove the code branches for the case where this is false since this is always true now.
   @objc public static func isMultipleAdsLoadingEnabled() -> Bool {
     return true
   }
@@ -155,7 +154,7 @@ public class GADMAdapterAppLovinUtils: NSObject {
   public static func appLovinAdSize(fromRequestedSize size: AdSize) -> (
     appLovinAdSize: ALAdSize, closestSize: AdSize
   )? {
-    let isIPad = UIDevice.current.userInterfaceIdiom == .pad
+    let isIPad = AppLovinEnvironment.current.userInterfaceIdiom() == .pad
     let banner = AdSizeBanner
     let mrec = AdSizeMediumRectangle
     let leaderboard = AdSizeLeaderboard

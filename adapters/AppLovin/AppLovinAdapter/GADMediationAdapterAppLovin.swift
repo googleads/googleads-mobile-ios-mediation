@@ -102,7 +102,7 @@ public final class GADMediationAdapterAppLovin: NSObject, @preconcurrency RTBAda
   }
 
   @objc public static func adSDKVersion() -> VersionNumber {
-    let versionString = ALSdk.version()
+    let versionString = AppLovinEnvironment.current.sdkVersion()
     let versionComponents = versionString.components(separatedBy: ".")
     GADMAdapterAppLovinUtils.log("AppLovin SDK version: \(versionString)")
     var version = VersionNumber()
@@ -156,7 +156,7 @@ public final class GADMediationAdapterAppLovin: NSObject, @preconcurrency RTBAda
       return
     }
 
-    guard let sharedSdk = ALSdk.shared() as ALSdk?, sharedSdk.isInitialized else {
+    guard let sharedSdk = AppLovinEnvironment.current.sharedSDK(), sharedSdk.isInitialized else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
@@ -165,7 +165,8 @@ public final class GADMediationAdapterAppLovin: NSObject, @preconcurrency RTBAda
       return
     }
 
-    sharedSdk.adService.collectBidToken { bidToken, errorMessage in
+    nonisolated(unsafe) let completionHandler = completionHandler
+    sharedSdk.sdkAdService.collectBidToken { bidToken, errorMessage in
       if let errorMessage = errorMessage {
         let error = GADMAdapterAppLovinUtils.error(
           withCode: .failedToReturnBidToken,

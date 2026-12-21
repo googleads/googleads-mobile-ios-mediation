@@ -17,7 +17,8 @@ import Foundation
 import GoogleMobileAds
 
 @MainActor
-/// Renderer for AppLovin waterfall interstitial ad. Loads an interstitial ad and handles ad lifecycle events.
+/// Renderer for AppLovin waterfall interstitial ad. Loads an interstitial ad and handles ad
+/// lifecycle events.
 @objc(GADMWaterfallAppLovinInterstitialRenderer)
 public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
   @preconcurrency MediationInterstitialAd
@@ -33,7 +34,7 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
   nonisolated(unsafe) private var zoneIdentifier: String?
   nonisolated(unsafe) private var interstitialAd: ALAd?
   private weak var delegate: MediationInterstitialAdEventDelegate?
-  nonisolated(unsafe) private var interstitial: ALInterstitialAd?
+  nonisolated(unsafe) private var interstitial: (any AppLovinInterstitialAd)?
   private var loadAlreadyStarted = false
 
   @objc public init(adConfiguration: MediationInterstitialAdConfiguration) {
@@ -53,7 +54,7 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
       adLoadCompletionHandler = completion
     }
 
-    guard let sharedALSdk = ALSdk.shared() as ALSdk? else {
+    guard let sharedALSdk = AppLovinEnvironment.current.sharedSDK() else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
@@ -88,17 +89,17 @@ public class GADMWaterfallAppLovinInterstitialRenderer: NSObject,
     }
 
     // Set muted state.
-    sharedALSdk.settings.isMuted = MobileAds.shared.isApplicationMuted
-    interstitial = GADMediationAdapterAppLovin.createInterstitialAd(with: sharedALSdk)
+    sharedALSdk.isMuted = MobileAds.shared.isApplicationMuted
+    interstitial = sharedALSdk.createInterstitialAd()
 
     let interstitialDelegate = GADMWaterfallAppLovinInterstitialDelegate(parentRenderer: self)
     interstitial?.adDisplayDelegate = interstitialDelegate
     interstitial?.adVideoPlaybackDelegate = interstitialDelegate
 
     if zoneIdentifier.isEmpty {
-      sharedALSdk.adService.loadNextAd(ALAdSize.interstitial, andNotify: interstitialDelegate)
+      sharedALSdk.sdkAdService.loadNextAd(ALAdSize.interstitial, andNotify: interstitialDelegate)
     } else {
-      sharedALSdk.adService.loadNextAd(
+      sharedALSdk.sdkAdService.loadNextAd(
         forZoneIdentifier: zoneIdentifier, andNotify: interstitialDelegate)
     }
   }

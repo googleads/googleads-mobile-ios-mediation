@@ -56,6 +56,9 @@
 		8FE1DAD1144371239DB89C34 /* GADMAdapterAppLovinRewardedRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1EE36A028D6D7A6E79A92B0 /* GADMAdapterAppLovinRewardedRenderer.swift */; };
 		A0A39A332348D73F04F245A1 /* GADMediationAdapterAppLovin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF006B7708DDC1D6FDA61AD5 /* GADMediationAdapterAppLovin.swift */; };
 		A61968D88E38A81137841D5E /* GADMAdapterAppLovinInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8990ABF75FC1A8F752752A5 /* GADMAdapterAppLovinInitializer.swift */; };
+		A7B1C2D3E4F5000100000002 /* AppLovinSDKWrapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B1C2D3E4F5000100000001 /* AppLovinSDKWrapping.swift */; };
+		A7B1C2D3E4F5000100000003 /* AppLovinSDKWrapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B1C2D3E4F5000100000001 /* AppLovinSDKWrapping.swift */; };
+		A7B1C2D3E4F5000100000004 /* AppLovinSDKWrapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B1C2D3E4F5000100000001 /* AppLovinSDKWrapping.swift */; };
 		AD6E3A212EA1680000818296 /* GADMAdapterAppLovinExtras.m in Sources */ = {isa = PBXBuildFile; fileRef = 1D4C081420192BAF00B1876F /* GADMAdapterAppLovinExtras.m */; };
 		AD6E3A252EA1680000818296 /* GADMRTBAdapterAppLovinInterstitialRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23FB830826A7474700ECBBE0 /* GADMRTBAdapterAppLovinInterstitialRenderer.swift */; };
 		AD6E3A262EA1680000818296 /* GADMAdapterAppLovinConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4C081820192BAF00B1876F /* GADMAdapterAppLovinConstant.swift */; };
@@ -178,6 +181,7 @@
 		7DFABB1D1DA8682C00322E02 /* libAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		9662C614FDB2A56AC7E6E4F6 /* GADMAdapterAppLovinUtils.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GADMAdapterAppLovinUtils.swift; sourceTree = "<group>"; };
 		A636E656068920D0F9BC3B73 /* AppLovinAdapter-Bridging-Header.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "AppLovinAdapter-Bridging-Header.h"; sourceTree = "<group>"; };
+		A7B1C2D3E4F5000100000001 /* AppLovinSDKWrapping.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLovinSDKWrapping.swift; sourceTree = "<group>"; };
 		AD00C4052B8705A5007C85F3 /* AppLovinAdapter.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = AppLovinAdapter.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD6E3A432EA1680000818296 /* libAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD9000132F2ADD17003E5D77 /* libAppLovinAdapterSPMDependencies.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libAppLovinAdapterSPMDependencies.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -288,6 +292,7 @@
 				1D4C081B20192BAF00B1876F /* GADMAdapterAppLovinRewardBasedVideoAd.swift */,
 				9662C614FDB2A56AC7E6E4F6 /* GADMAdapterAppLovinUtils.swift */,
 				A636E656068920D0F9BC3B73 /* AppLovinAdapter-Bridging-Header.h */,
+				A7B1C2D3E4F5000100000001 /* AppLovinSDKWrapping.swift */,
 				D8990ABF75FC1A8F752752A5 /* GADMAdapterAppLovinInitializer.swift */,
 				697133B868A69D8BA1C5D364 /* GADMAdapterAppLovinMediationManager.swift */,
 				F1EE36A028D6D7A6E79A92B0 /* GADMAdapterAppLovinRewardedRenderer.swift */,
@@ -588,6 +593,7 @@
 				AD8D2E1330A597242604A486 /* GADMAdapterAppLovinRewardedRenderer.swift in Sources */,
 				CDB37064910D2264BBCBE0D0 /* GADMAppLovinRewardedDelegate.swift in Sources */,
 				E84503C05AAE48B621A147F2 /* GADMediationAdapterAppLovin.swift in Sources */,
+				A7B1C2D3E4F5000100000002 /* AppLovinSDKWrapping.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -616,6 +622,7 @@
 				8FE1DAD1144371239DB89C34 /* GADMAdapterAppLovinRewardedRenderer.swift in Sources */,
 				7573CB9EE98C811FEF404624 /* GADMAppLovinRewardedDelegate.swift in Sources */,
 				7E45D4B9A714BA896FDAAB52 /* GADMediationAdapterAppLovin.swift in Sources */,
+				A7B1C2D3E4F5000100000003 /* AppLovinSDKWrapping.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -644,6 +651,7 @@
 				7B465FAD1B02CA2596D4C03E /* GADMAdapterAppLovinRewardedRenderer.swift in Sources */,
 				7E2DB74CAE8148043D252EB9 /* GADMAppLovinRewardedDelegate.swift in Sources */,
 				A0A39A332348D73F04F245A1 /* GADMediationAdapterAppLovin.swift in Sources */,
+				A7B1C2D3E4F5000100000004 /* AppLovinSDKWrapping.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -764,6 +772,7 @@
 					"$(inherited)",
 					"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)",
 				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;

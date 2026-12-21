@@ -26,15 +26,15 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
   private let adLoadCompletionQueue = DispatchQueue(
     label: "com.google.mediationBannerAdLoadCompletionQueue")
   private var zoneIdentifier: String?
-  /// The loaded AppLovin banner ad view. This backing property is marked `nonisolated(unsafe)`
-  /// so that it can be safely returned from the SDK's non-isolated `view` computed property.
-  /// It is only mutated on the Main Actor during ad loading.
-  nonisolated(unsafe) private var adView: ALAdView?
+  /// The loaded AppLovin banner ad view. This backing property is marked `nonisolated(unsafe)` so
+  /// that it can be safely returned from the SDK's non-isolated `view` computed property. It is
+  /// only mutated on the Main Actor during ad loading.
+  nonisolated(unsafe) private var adView: (any AppLovinBannerAdView)?
 
   /// A placeholder view returned if `view` is queried before the ad loads. Since UIKit initializers
-  /// are isolated to MainActor, this is pre-allocated on init and returned as an immutable reference.
-  /// The Google Mobile Ads SDK should never call `view` before the ad is loaded, but this is kept
-  /// as a defensive measure.
+  /// are isolated to MainActor, this is pre-allocated on init and returned as an immutable
+  /// reference. The Google Mobile Ads SDK should never call `view` before the ad is loaded, but
+  /// this is kept as a defensive measure.
   nonisolated(unsafe) private let dummyView: UIView
   private weak var delegate: MediationBannerAdEventDelegate?
   private var loadAlreadyStarted = false
@@ -57,7 +57,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
       adLoadCompletionHandler = completion
     }
 
-    guard let sharedALSdk = ALSdk.shared() as ALSdk? else {
+    guard let sharedALSdk = AppLovinEnvironment.current.sharedSDK() else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
@@ -96,8 +96,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
       return
     }
 
-    let adView =
-      GADMediationAdapterAppLovin.createAdView(with: sharedALSdk, size: appLovinAdSize)
+    let adView = sharedALSdk.createAdView(size: appLovinAdSize)
     let size = cgSize(for: closestSize)
     adView.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
 
@@ -108,16 +107,16 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
     self.adView = adView
 
     if zoneIdentifier.isEmpty {
-      sharedALSdk.adService.loadNextAd(appLovinAdSize, andNotify: appLovinDelegate)
+      sharedALSdk.sdkAdService.loadNextAd(appLovinAdSize, andNotify: appLovinDelegate)
     } else {
-      sharedALSdk.adService.loadNextAd(
+      sharedALSdk.sdkAdService.loadNextAd(
         forZoneIdentifier: zoneIdentifier, andNotify: appLovinDelegate)
     }
   }
 
   // MARK: - MediationBannerAd
-  /// Conforms to GADMediationBannerAd. The view property is accessed non-isolatedly by the
-  /// Google Mobile Ads SDK.
+  /// Conforms to GADMediationBannerAd. The view property is accessed non-isolatedly by the Google
+  /// Mobile Ads SDK.
   nonisolated public var view: UIView {
     return (adView as UIView?) ?? dummyView
   }
@@ -179,20 +178,20 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
   fileprivate func didPresentFullscreenForAdView(_ adView: ALAdView) {
     #if DEBUG
       assert(
-        adView === self.adView,
+        adView === self.adView as UIView?,
         "AppLovinAdapter: Received fullscreen present callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner presented fullscreen")
     // Call willPresentFullScreenView. We don't get an earlier callback from AppLovin on banner view
-    // presenting fullscreen and so this is the earliest we can call willPresentFullScreenView. There
-    // is no corresponding callback on GMA SDK for didPresentFullscreenForAdView.
+    // presenting fullscreen and so this is the earliest we can call willPresentFullScreenView.
+    // There is no corresponding callback on GMA SDK for didPresentFullscreenForAdView.
     delegate?.willPresentFullScreenView()
   }
 
   fileprivate func willDismissFullscreenForAdView(_ adView: ALAdView) {
     #if DEBUG
       assert(
-        adView === self.adView,
+        adView === self.adView as UIView?,
         "AppLovinAdapter: Received will-dismiss-fullscreen callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner will dismiss fullscreen")
@@ -202,7 +201,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
   fileprivate func didDismissFullscreenForAdView(_ adView: ALAdView) {
     #if DEBUG
       assert(
-        adView === self.adView,
+        adView === self.adView as UIView?,
         "AppLovinAdapter: Received did-dismiss-fullscreen callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner did dismiss fullscreen")
@@ -212,7 +211,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
   fileprivate func willLeaveApplicationForAdView(_ adView: ALAdView) {
     #if DEBUG
       assert(
-        adView === self.adView,
+        adView === self.adView as UIView?,
         "AppLovinAdapter: Received will-leave-application callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner left application")
@@ -224,7 +223,7 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
   ) {
     #if DEBUG
       assert(
-        adView === self.adView,
+        adView === self.adView as UIView?,
         "AppLovinAdapter: Received display failure callback for an unexpected view")
     #endif
     GADMAdapterAppLovinUtils.log("Banner failed to display: \(code.rawValue)")
@@ -234,9 +233,9 @@ public class GADMWaterfallAppLovinBannerRenderer: NSObject, MediationBannerAd {
 }
 
 // MARK: - Private Delegate Wrapper
-/// Delegate for handling AppLovin banner ad events. AppLovin's delegate protocols are
-/// implemented in a separate class to avoid a retain cycle, as the AppLovin SDK keeps a strong
-/// reference to its delegate.
+/// Delegate for handling AppLovin banner ad events. AppLovin's delegate protocols are implemented
+/// in a separate class to avoid a retain cycle, as the AppLovin SDK keeps a strong reference to its
+/// delegate.
 @MainActor
 private class GADMWaterfallAppLovinBannerDelegate: NSObject, @preconcurrency ALAdLoadDelegate,
   @preconcurrency ALAdDisplayDelegate, @preconcurrency ALAdViewEventDelegate

@@ -23,7 +23,7 @@ public class GADMAdapterAppLovinInitializer: NSObject {
     withSDKKey sdkKey: String, completionHandler: @escaping @Sendable @MainActor () -> Void
   ) {
     // TODO(timilehin): Return an error here if the SDK is not null.
-    guard let sharedSdk = ALSdk.shared() as ALSdk? else {
+    guard let sharedSdk = AppLovinEnvironment.current.sharedSDK() else {
       completionHandler()
       return
     }
@@ -33,17 +33,19 @@ public class GADMAdapterAppLovinInitializer: NSObject {
       return
     }
 
-    let config = ALSdkInitializationConfiguration(sdkKey: sdkKey) { builder in
-      builder.mediationProvider = ALMediationProviderAdMob
-      builder.pluginVersion = GADMAdapterAppLovinConstant.adapterVersion
-    }
-
-    sharedSdk.initialize(with: config) { configuration in
-      // TODO(b/529681616): Migrate this initializer to async/await.
-      DispatchQueue.main.async {
-        GADMAdapterAppLovinUtils.log("Finished initializing ALSDK.")
-        completionHandler()
+    sharedSdk.initialize(
+      sdkKey: sdkKey,
+      builderBlock: { builder in
+        builder.mediationProvider = ALMediationProviderAdMob
+        builder.pluginVersion = GADMAdapterAppLovinConstant.adapterVersion
+      },
+      completionHandler: {
+        // TODO(b/529681616): Migrate this initializer to async/await.
+        DispatchQueue.main.async {
+          GADMAdapterAppLovinUtils.log("Finished initializing ALSDK.")
+          completionHandler()
+        }
       }
-    }
+    )
   }
 }

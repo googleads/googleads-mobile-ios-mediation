@@ -52,7 +52,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
   nonisolated(unsafe) private var appLovinDelegate: GADMAppLovinRewardedDelegate?
 
   /// AppLovin incentivized interstitial ad object used to load an ad.
-  nonisolated(unsafe) private var incent: ALIncentivizedInterstitialAd?
+  nonisolated(unsafe) private var incent: (any AppLovinIncentivizedInterstitialAd)?
 
   @objc public init(
     adConfiguration: MediationRewardedAdConfiguration,
@@ -77,7 +77,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
 
   /// Request a rewarded ad from AppLovin SDK.
   @objc public func requestRewardedAd() {
-    guard let sharedALSdk = ALSdk.shared() as ALSdk? else {
+    guard let sharedALSdk = AppLovinEnvironment.current.sharedSDK() else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "AppLovin SDK not initialized."
@@ -85,19 +85,19 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
       _ = takeAdLoadCompletionHandler()?(nil, error)
       return
     }
-    sharedALSdk.settings.isMuted = MobileAds.shared.isApplicationMuted
+    sharedALSdk.isMuted = MobileAds.shared.isApplicationMuted
 
     appLovinDelegate = GADMAppLovinRewardedDelegate(parentRenderer: self)
 
     // Create rewarded video object.
-    incent = GADMediationAdapterAppLovin.createIncentivizedInterstitialAd(with: sharedALSdk)
+    incent = sharedALSdk.createIncentivizedInterstitialAd()
     incent?.setExtraInfoForKey("google_watermark", value: adConfiguration.watermark)
 
     incent?.adDisplayDelegate = appLovinDelegate
     incent?.adVideoPlaybackDelegate = appLovinDelegate
 
     if let bidResponse = adConfiguration.bidResponse {
-      sharedALSdk.adService.loadNextAd(forAdToken: bidResponse, andNotify: appLovinDelegate!)
+      sharedALSdk.sdkAdService.loadNextAd(forAdToken: bidResponse, andNotify: appLovinDelegate!)
       return
     }
 
@@ -130,7 +130,7 @@ public final class GADMAdapterAppLovinRewardedRenderer: NSObject,
       // `ALIncentivizedInterstitialAd` instance
       incent?.preloadAndNotify(appLovinDelegate!)
     } else {  // If custom zone id
-      sharedALSdk.adService.loadNextAd(
+      sharedALSdk.sdkAdService.loadNextAd(
         forZoneIdentifier: zoneIdentifier, andNotify: appLovinDelegate!)
     }
   }

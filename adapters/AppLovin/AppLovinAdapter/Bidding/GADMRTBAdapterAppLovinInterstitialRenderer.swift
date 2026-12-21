@@ -40,7 +40,7 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
   private let adConfiguration: MediationInterstitialAdConfiguration
 
   /// AppLovin interstitial object used to load an ad.
-  nonisolated(unsafe) private var interstitialAd: ALInterstitialAd?
+  nonisolated(unsafe) private var interstitialAd: (any AppLovinInterstitialAd)?
 
   @objc public init(
     adConfiguration: MediationInterstitialAdConfiguration,
@@ -62,7 +62,7 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
 
   /// Loads an AppLovin interstitial ad.
   @objc public func loadAd() {
-    guard let sdk = ALSdk.shared() as ALSdk? else {
+    guard let sdk = AppLovinEnvironment.current.sharedSDK() else {
       let error = GADMAdapterAppLovinUtils.error(
         withCode: .appLovinSDKNotInitialized,
         description: "Failed to retrieve ALSdk shared instance."
@@ -71,10 +71,10 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
       return
     }
 
-    sdk.settings.isMuted = MobileAds.shared.isApplicationMuted
+    sdk.isMuted = MobileAds.shared.isApplicationMuted
 
     // Create interstitial object.
-    let interstitialAd = GADMediationAdapterAppLovin.createInterstitialAd(with: sdk)
+    let interstitialAd = sdk.createInterstitialAd()
     self.interstitialAd = interstitialAd
     interstitialAd.setExtraInfoForKey("google_watermark", value: adConfiguration.watermark)
 
@@ -92,7 +92,7 @@ public final class GADMRTBAdapterAppLovinInterstitialRenderer: NSObject,
     }
 
     // Load ad.
-    sdk.adService.loadNextAd(forAdToken: bidResponse, andNotify: delegate)
+    sdk.sdkAdService.loadNextAd(forAdToken: bidResponse, andNotify: delegate)
   }
 
   // MARK: - GADMediationInterstitialAd
