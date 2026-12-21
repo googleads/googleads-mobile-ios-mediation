@@ -17,7 +17,7 @@
 		15CC4C632CF5DED100567229 /* AUTIronSourceRtbBannerAdTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 15CC4C622CF5DED100567229 /* AUTIronSourceRtbBannerAdTests.m */; };
 		4405955F2F897C36004F5DA4 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4405955E2F897C36004F5DA4 /* placeholder.swift */; };
 		44414CF02F89A1ED0085DF0B /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44414CEF2F89A1ED0085DF0B /* placeholder.swift */; };
-		44ACFB152AB129D000035A73 /* AUTAppLovinAdapterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 44ACFB142AB129D000035A73 /* AUTAppLovinAdapterTests.m */; };
+		44ACFB152AB129D000035A73 /* AppLovinAdapterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44ACFB142AB129D000035A73 /* AppLovinAdapterTests.swift */; };
 		44B303472AB232DF00652006 /* AdapterUnitTestKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD6FA0352A16BF4A007335D2 /* AdapterUnitTestKit.framework */; };
 		7003A94A2B965BBB0082A2F3 /* AUTLiftoffMonetizeAppOpenAdTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7003A9492B965BBB0082A2F3 /* AUTLiftoffMonetizeAppOpenAdTests.m */; };
 		7007D79F2F6B5C4000712CFD /* AUTAppLovinWaterfallInterstitialAdTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7007D79E2F6B5C4000712CFD /* AUTAppLovinWaterfallInterstitialAdTests.m */; };
@@ -217,7 +217,7 @@
 		AD8FE9252D3B318600B4728A /* libAmazonAdapter.a in Frameworks */ = {isa = PBXBuildFile; fileRef = AD8FE28B2D39E8C900B4728A /* libAmazonAdapter.a */; };
 		AD8FE9BB2D3B337900B4728A /* AmazonAdapterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8FE3472D39F93E00B4728A /* AmazonAdapterTests.swift */; };
 		AD8FE9BC2D3B337E00B4728A /* FakeApsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8FE4B12D3B03DA00B4728A /* FakeApsClient.swift */; };
-		AD91F07A2B605EA90095A061 /* AUTAppLovinUtilsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = AD91F0792B605EA90095A061 /* AUTAppLovinUtilsTests.m */; };
+		AD91F07A2B605EA90095A061 /* AppLovinUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD91F0792B605EA90095A061 /* AppLovinUtilsTests.swift */; };
 		AD953EC72E7E074800000337 /* BigoRewardedInterstitialAdTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD953EC62E7E073E00000337 /* BigoRewardedInterstitialAdTests.swift */; };
 		AD953F442E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.h in Headers */ = {isa = PBXBuildFile; fileRef = AD953F422E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		AD953F452E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.m in Sources */ = {isa = PBXBuildFile; fileRef = AD953F432E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.m */; };
@@ -302,7 +302,7 @@
 		CD29B2802FB3D30A0008BF47 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD29B27F2FB3D3030008BF47 /* placeholder.swift */; };
 		CD381A822FBBBE0400117DB2 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0083F12F68CCAB009BAEC3 /* libc++.tbd */; };
 		CD381ADB2FBBBE7A00117DB2 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD381ADA2FBBBE7400117DB2 /* placeholder.swift */; };
-		CD73B2BB2F69E62A00E86C91 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD73B2BA2F69E62A00E86C91 /* placeholder.swift */; };
+		CD73B2BB2F69E62A00E86C91 /* FakeAppLovinSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD73B2BA2F69E62A00E86C91 /* FakeAppLovinSDK.swift */; };
 		CD770AA02F7B39DD00345679 /* placeholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD770A4D2F7B39D700345679 /* placeholder.swift */; };
 		CD770AA22F7B39F700345679 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0083F12F68CCAB009BAEC3 /* libc++.tbd */; };
 		CD85689F2F7B443400200808 /* libc++.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = CD0083F12F68CCAB009BAEC3 /* libc++.tbd */; };
@@ -1690,7 +1690,7 @@
 		44414CEF2F89A1ED0085DF0B /* placeholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = placeholder.swift; sourceTree = "<group>"; };
 		44ACFB002AB11D4B00035A73 /* AppLovinAdapter.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = AppLovinAdapter.xcodeproj; path = ../adapters/AppLovinAdapter/AppLovinAdapter.xcodeproj; sourceTree = "<group>"; };
 		44ACFB122AB129D000035A73 /* AppLovinAdapterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppLovinAdapterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		44ACFB142AB129D000035A73 /* AUTAppLovinAdapterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AUTAppLovinAdapterTests.m; sourceTree = "<group>"; };
+		44ACFB142AB129D000035A73 /* AppLovinAdapterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLovinAdapterTests.swift; sourceTree = "<group>"; };
 		44E132202F8979FE00BC75A9 /* IMobileAdapterTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "IMobileAdapterTests-Bridging-Header.h"; sourceTree = "<group>"; };
 		7003A9492B965BBB0082A2F3 /* AUTLiftoffMonetizeAppOpenAdTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AUTLiftoffMonetizeAppOpenAdTests.m; sourceTree = "<group>"; };
 		7007D79E2F6B5C4000712CFD /* AUTAppLovinWaterfallInterstitialAdTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AUTAppLovinWaterfallInterstitialAdTests.m; sourceTree = "<group>"; };
@@ -1876,7 +1876,7 @@
 		AD8FE3472D39F93E00B4728A /* AmazonAdapterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmazonAdapterTests.swift; sourceTree = "<group>"; };
 		AD8FE4B12D3B03DA00B4728A /* FakeApsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeApsClient.swift; sourceTree = "<group>"; };
 		AD8FE9172D3B314B00B4728A /* AmazonAdapterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AmazonAdapterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AD91F0792B605EA90095A061 /* AUTAppLovinUtilsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AUTAppLovinUtilsTests.m; sourceTree = "<group>"; };
+		AD91F0792B605EA90095A061 /* AppLovinUtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLovinUtilsTests.swift; sourceTree = "<group>"; };
 		AD953EC62E7E073E00000337 /* BigoRewardedInterstitialAdTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigoRewardedInterstitialAdTests.swift; sourceTree = "<group>"; };
 		AD953F422E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AUTKMediationRewardedInterstitialAdLoadAssertions.h; sourceTree = "<group>"; };
 		AD953F432E7E080A00000337 /* AUTKMediationRewardedInterstitialAdLoadAssertions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AUTKMediationRewardedInterstitialAdLoadAssertions.m; sourceTree = "<group>"; };
@@ -1964,7 +1964,7 @@
 		CD29B2812FB3D3310008BF47 /* LiftoffMonetizeAdapterTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "LiftoffMonetizeAdapterTests-Bridging-Header.h"; sourceTree = "<group>"; };
 		CD381ADA2FBBBE7400117DB2 /* placeholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = placeholder.swift; sourceTree = "<group>"; };
 		CD381ADC2FBBBE7C00117DB2 /* LineAdapterTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "LineAdapterTests-Bridging-Header.h"; sourceTree = "<group>"; };
-		CD73B2BA2F69E62A00E86C91 /* placeholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = placeholder.swift; sourceTree = "<group>"; };
+		CD73B2BA2F69E62A00E86C91 /* FakeAppLovinSDK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAppLovinSDK.swift; sourceTree = "<group>"; };
 		CD770A4D2F7B39D700345679 /* placeholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = placeholder.swift; sourceTree = "<group>"; };
 		CD770AA12F7B39DE00345679 /* MyTargetAdapterTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MyTargetAdapterTests-Bridging-Header.h"; sourceTree = "<group>"; };
 		CD8568F22F7B443F00200808 /* placeholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = placeholder.swift; sourceTree = "<group>"; };
@@ -2542,13 +2542,13 @@
 		44ACFB132AB129D000035A73 /* AppLovinAdapterTests */ = {
 			isa = PBXGroup;
 			children = (
-				44ACFB142AB129D000035A73 /* AUTAppLovinAdapterTests.m */,
+				44ACFB142AB129D000035A73 /* AppLovinAdapterTests.swift */,
 				ADF3B9B62AF2FE1E00B665AB /* AUTAppLovinInterstitialAdTests.m */,
 				ADF3B9B82AF3015E00B665AB /* AUTAppLovinRewardedAdTests.m */,
-				AD91F0792B605EA90095A061 /* AUTAppLovinUtilsTests.m */,
+				AD91F0792B605EA90095A061 /* AppLovinUtilsTests.swift */,
 				AD0D6D552AF450DB002C0B60 /* AppLovinAdapterTests.xctestplan */,
 				CD97F91F2F69D10E008A3EB5 /* AppLovinAdapterTests-Bridging-Header.h */,
-				CD73B2BA2F69E62A00E86C91 /* placeholder.swift */,
+				CD73B2BA2F69E62A00E86C91 /* FakeAppLovinSDK.swift */,
 				7007D79E2F6B5C4000712CFD /* AUTAppLovinWaterfallInterstitialAdTests.m */,
 				70A82CE72F964A3700C58EF8 /* AUTAppLovinWaterfallBannerAdTests.m */,
 			);
@@ -5600,11 +5600,11 @@
 			files = (
 				ADF3B9B92AF3015E00B665AB /* AUTAppLovinRewardedAdTests.m in Sources */,
 				70A82CE82F964A3700C58EF8 /* AUTAppLovinWaterfallBannerAdTests.m in Sources */,
-				CD73B2BB2F69E62A00E86C91 /* placeholder.swift in Sources */,
+				CD73B2BB2F69E62A00E86C91 /* FakeAppLovinSDK.swift in Sources */,
 				7007D79F2F6B5C4000712CFD /* AUTAppLovinWaterfallInterstitialAdTests.m in Sources */,
-				AD91F07A2B605EA90095A061 /* AUTAppLovinUtilsTests.m in Sources */,
+				AD91F07A2B605EA90095A061 /* AppLovinUtilsTests.swift in Sources */,
 				ADF3B9B72AF2FE1E00B665AB /* AUTAppLovinInterstitialAdTests.m in Sources */,
-				44ACFB152AB129D000035A73 /* AUTAppLovinAdapterTests.m in Sources */,
+				44ACFB152AB129D000035A73 /* AppLovinAdapterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
