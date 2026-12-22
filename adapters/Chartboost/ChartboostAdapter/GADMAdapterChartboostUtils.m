@@ -54,12 +54,6 @@ void GADMAdapterChartboostMapTableSetObjectForKey(NSMapTable *_Nonnull mapTable,
   }
 }
 
-NSString *_Nonnull GADMAdapterChartboostLocationFromConnector(
-    id<GADMAdNetworkConnector> _Nonnull connector) {
-  return GADMAdapterChartboostLocationFromString(
-      connector.credentials[[GADMAdapterChartboostConstants adLocation]]);
-}
-
 NSString *_Nonnull GADMAdapterChartboostLocationFromAdConfiguration(
     GADMediationAdConfiguration *_Nonnull adConfiguration) {
   return GADMAdapterChartboostLocationFromString(
