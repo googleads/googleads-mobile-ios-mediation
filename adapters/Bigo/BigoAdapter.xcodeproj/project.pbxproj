@@ -822,14 +822,6 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[arch=arm64]" = 13.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[arch=x86_64]" = 13.0;
-				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = (
-					"$(inherited)",
-					"\"$(SRCROOT)/Drop_Framework_And_Headers/iphoneos/**\"",
-				);
-				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = (
-					"$(inherited)",
-					"\"$(SRCROOT)/Drop_Framework_And_Headers/iphonesimulator/**\"",
-				);
 				LIB_NAME = "${PRODUCT_NAME}";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",

@@ -143,7 +143,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		008109F5267D49C3001912A0 /* MaioOB.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = MaioOB.xcframework; path = Drop_Framework_And_Headers/MaioOB.xcframework; sourceTree = "<group>"; };
 		00AC999022E923F300262599 /* GADMAdapterMaioUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GADMAdapterMaioUtils.h; sourceTree = "<group>"; };
 		00AC999122E923F300262599 /* GADMAdapterMaioUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GADMAdapterMaioUtils.m; sourceTree = "<group>"; };
 		00DD266B22F10AFF0039C1D4 /* Script_Validate.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = Script_Validate.sh; sourceTree = "<group>"; };
@@ -220,7 +219,6 @@
 		008109F4267D49C3001912A0 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				008109F5267D49C3001912A0 /* MaioOB.xcframework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

@@ -4,20 +4,16 @@
 modify and rebuild the Mintegral adapter framework.
 
 ## Prerequisites
-- Xcode 14.1 or higher
-- Deployment target of 11.0 or higher
-- Google Mobile Ads SDK
-- Mintegral SDK
 
-## Setup Instructions
-- Drop GoogleMobileAds framework to
-Project Directory->Drop_Framework_And_Headers.
-- Drop the Mintegral SDK framework to
-Project Directory->Drop_Framework_And_Headers.
+- Xcode 16.0 or higher
+- Deployment target of 13.0 or higher
 
 ## Build Instructions
+
+- Dependencies are resolved automatically via Swift Package Manager when
+  building the Xcode project.
 - To build a framework, select target scheme (Framework). Edit scheme to
-Release OR Build.
+  Release OR Build.
 - Clean and Run/Archive.
 
 **Note:** New adapter libraries and/or frameworks will be generated in your
