@@ -1,9 +1,11 @@
 ## BidMachine iOS Mediation Adapter Changelog
 
 #### Next Version
+- Fixed the iOS deployment target in `BidMachineAdapter.xcodeproj` so the adapter binary targets iOS 15.0 instead of falling back to the Xcode SDK version.
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 
 #### [Version 4.0.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/bidmachine/BidMachineAdapter-4.0.0.0.zip)
+- **Note:** This version has a known issue where the adapter binary was built with an unintended iOS deployment target, causing apps to crash at launch on iOS versions below 18. Please use version `4.0.0.1` or newer instead.
 - Updated the minimum iOS version to `15.0`.
 - Added support for adaptive banner sizes and native ad star rating and advertiser assets.
 - Added error code `109` (`bidMachineSDKNotInitialized`) and deprecated error codes `104`, `106`, `107`, and `108`.
