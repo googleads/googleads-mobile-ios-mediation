@@ -1,6 +1,6 @@
 ## BidMachine iOS Mediation Adapter Changelog
 
-#### Next Version
+#### Version 4.0.0.1 (In progress)
 - Fixed the iOS deployment target in `BidMachineAdapter.xcodeproj` so the adapter binary targets iOS 15.0 instead of falling back to the Xcode SDK version.
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 
