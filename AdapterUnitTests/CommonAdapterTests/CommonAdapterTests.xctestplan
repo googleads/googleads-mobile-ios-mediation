@@ -1,0 +1,34 @@
+{
+  "configurations" : [
+    {
+      "id" : "C20A0030-2FA6-4000-8000-000000112233",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : {
+      "targets" : [
+        {
+          "containerPath" : "container:..\/..\/adapters\/CommonAdapter\/CommonAdapter.xcodeproj",
+          "identifier" : "ADFA849C2C176E2200A501AB",
+          "name" : "Adapter"
+        }
+      ]
+    },
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:CommonAdapterTests.xcodeproj",
+        "identifier" : "C20A00202FA6000000112233",
+        "name" : "CommonAdapterTests"
+      }
+    }
+  ],
+  "version" : 1
+}
