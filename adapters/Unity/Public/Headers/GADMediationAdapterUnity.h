@@ -45,11 +45,13 @@ typedef NS_ENUM(NSInteger, GADMAdapterUnityErrorCode) {
   /// UnityAds returned an initialization error
   GADMAdapterUnityErrorAdInitializationFailure __deprecated_msg(
       "This error code is no longer used. Initialization failures now report the Unity Ads "
-      "SDK's error code in the GADMAdapterUnitySDKErrorDomain error domain.") = 110,
+      "SDK's error code in the \"com.google.mediation.unitySDK\" error domain.") = 110,
   /// Unsupported ad format.
   GADMAdapterUnityErrorAdUnsupportedAdFormat = 111,
   /// UnityAds returned a null or empty bidding token.
-  GADMAdapterUnityErrorEmptyBiddingToken = 112
+  GADMAdapterUnityErrorEmptyBiddingToken = 112,
+  /// Invalid ad configuration for loading an ad, for example a missing placement ID.
+  GADMAdapterUnityErrorInvalidAdConfiguration = 201
 };
 
 /// Represents the result of a consent check for advertising purposes.
@@ -62,6 +64,9 @@ typedef NS_ENUM(NSInteger, GADMAdapterUnityConsentResult) {
   GADMAdapterUnityConsentResultFalse
 };
 
+/// The Unity Ads adapter. The class is implemented in Swift (`@objc(GADMediationAdapterUnity)`);
+/// this declaration keeps `testMode` available to Objective-C and Swift apps that import the
+/// adapter header.
 @interface GADMediationAdapterUnity : NSObject <GADRTBAdapter>
 
 /// Indicates whether UnityAds SDK should be initialized in test mode.

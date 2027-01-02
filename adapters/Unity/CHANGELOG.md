@@ -3,6 +3,21 @@
 #### Next Version
 - Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Maps `ageRestrictedTreatment` to Unity Ads SDK privacy settings.
+- Rewrote the adapter in Swift on top of the new Unity Ads public API (`UADSInterstitialAd`, `UADSRewardedAd`, `UADSBannerAd`). The legacy Unity Ads delegates and `UADSMetaData` are no longer used.
+- Behavior change: errors that come from the Unity Ads SDK now carry the new Unity Ads
+  API's error codes in the "com.google.mediation.unitySDK" error domain. The adapter does not map
+  them back to the legacy Unity Ads SDK codes. Publishers that match on the old values must update
+  them. For example, no fill was 3 and is now 52100, and code 2 was an invalid argument and is
+  now a timeout. Adapter-originated errors in the "com.google.mediation.unity" domain are
+  unchanged, and code 201 (`GADMAdapterUnityErrorInvalidAdConfiguration`) is new.
+- Initializes the Unity Ads SDK from the load path, using the game ID in the ad configuration, when
+  `setUp` has not initialized it yet. This matches the previous adapter and applies to waterfall
+  ads.
+- Re-forwards the user's Additional Consent to the Unity Ads SDK before every signal collection and
+  every ad load, in addition to adapter set up, so consent changes made during a session are picked
+  up.
+- Keeps `GADMAdapterUnity`, which Google Serving uses to load waterfall ads, and redirects it to
+  the adapter through `mainAdapterClass`.
 - Updated the adapter to report the Unity Ads SDK's initialization error code
   in the "com.google.mediation.unitySDK" error domain when the Unity Ads SDK
   fails to initialize instead of reporting the adapter-defined error code 110
